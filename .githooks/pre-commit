@@ -1,0 +1,25 @@
+#!/bin/sh
+# Blocks private files and secrets before they enter history.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+# Work happens on typed branches; only the very first commit may go on main.
+branch=$(git symbolic-ref --short -q HEAD || true)
+if [ "$branch" = "main" ] && git rev-parse -q --verify HEAD >/dev/null; then
+  echo "pre-commit: commits on main are not allowed; use a typed work branch." >&2
+  exit 1
+fi
+
+# Private paths that must never be staged.
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^plan/|(^|/)\.env($|\.)|\.(pem|key|p12|pfx)$|(^|/)\.aws/|(^|/)samconfig\.toml$|settings\.local\.json$' | grep -vE '(^|/)\.env\.example$' || true)
+if [ -n "$blocked" ]; then
+  echo "pre-commit: these private files must not be committed:" >&2
+  echo "$blocked" >&2
+  exit 1
+fi
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed (brew install gitleaks)." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner --verbose

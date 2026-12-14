@@ -1,0 +1,66 @@
+---
+name: content
+description: Write, extend, or check the fictional shop content of the AI Support Assistant - EN/JA policy passages in data/knowledge, sample orders in data/orders, prepared or recorded samples in data/samples, and the 24 evaluation cases in tests/evaluation (development and held-out kept apart) - and rebuild the retrieval index. Use when the user asks to add, change, translate, or review a policy, an order, a sample answer, a demo script, or an evaluation case, or when a content cross-check fails.
+---
+
+# Content workflow
+
+Everything the assistant knows, every order it can look up, and every case it is
+measured on is fictional content in this repository. The content is the product's
+ground truth, so keep it consistent, labeled, and free of real data.
+
+## Where things live
+
+- `data/knowledge/`: versioned policy passages, one per topic and language. Each has
+  a `source_id`, `topic_id`, `language` (`en` or `ja`), `title`, `body`, `version`,
+  and a source-view link. Every English topic has a Japanese counterpart with the
+  same facts.
+- `data/orders/`: fictional orders with sample verification codes.
+- `data/samples/`: demo scripts and their answers, in both languages.
+- `tests/evaluation/`: development cases and, in their own folder, held-out cases.
+
+The exact topic list, order states, case mix, and file format are set by the private
+plan (milestone 01) and the data contract; read them there, do not restate them here.
+
+## Rules
+
+- Fictional only. Invented shop, people, addresses, order numbers, and codes. No real
+  names, emails, phone numbers, addresses, or companies, not even redacted. Label
+  policies as fictional.
+- Matched languages: a fact change in one language is a change in both. Check EN and
+  JA side by side, and ask the owner to review Japanese text before it is final.
+- No contradictions between topics. If two passages disagree, fix the content, not
+  the prompt.
+- Bump a passage's `version` whenever its facts change, and rebuild the index.
+- Samples are labeled "prepared" when hand-written. Only answers captured from a real
+  model run, saved with the model ID, prompt version, and date, may be labeled
+  "recorded". Never edit a recorded answer by hand; record it again.
+- Held-out evaluation cases are closed: do not open, quote, or summarize them while
+  writing prompts, tuning retrieval, or choosing a model, and never copy their facts
+  into prompts or development cases. They run once, on the chosen model, in the
+  quality milestone. If they are ever used for tuning, label the rerun a
+  re-measurement and write fresh held-out cases.
+- Each evaluation case lists expected evidence, acceptable answer facts, forbidden
+  claims, and expected tool behavior.
+- Policies are data, not instructions. Injection attempts belong in evaluation cases,
+  never inside knowledge passages.
+
+## Index and embeddings
+
+Rebuild the retrieval index and passage embeddings only with the project scripts in
+`scripts/`, never by hand. Embedding vectors are committed so live turns need only one
+query embedding. A Bedrock embedding build costs money: it needs the cost reservation
+and budget check from the plan first, and it stops if too little budget would be left
+for clients that month. A free local model may be used for spike comparisons.
+
+The commands are added here when the scripts exist (content in milestone 01, index
+and embeddings in milestone 06).
+
+## Check
+
+Run what exists and report real output:
+
+- a search of `data/` and `tests/evaluation/` for email addresses, phone numbers, and
+  street addresses (expect only obviously fictional ones);
+- the content cross-check tests (EN/JA topic pairs, case counts per split and
+  language, held-out folder separate), once they exist.

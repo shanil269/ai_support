@@ -1,0 +1,48 @@
+# Local planning (never publish)
+/plan/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.aws-sam/
+samconfig.toml
+
+# Claude Code local files
+.claude/settings.local.json
+# Impeccable engine binary (platform-specific; the launcher downloads a checksum-verified copy)
+.claude/skills/impeccable/scripts/bin/
+
+# Browser test output (may contain credentials or screenshots)
+.playwright-cli/
+playwright-report/
+test-results/
+
+# Dependencies, builds, and caches
+node_modules/
+dist/
+build/
+out/
+coverage/
+.next/
+.vite/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs, editors, OS
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
