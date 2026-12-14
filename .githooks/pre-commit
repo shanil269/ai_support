@@ -13,7 +13,7 @@ fi
 # Private paths that must never be staged. Pathspecs match the real path, so
 # unusual names (non-ASCII, quotes, backslashes) cannot slip past a text pattern.
 blocked=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -- \
-  'plan/' \
+  ':(icase)plan/' \
   ':(glob)**/.env' ':(glob)**/.env.*' ':(exclude,glob)**/.env.example' \
   ':(glob)**/.envrc' \
   ':(glob)**/*.pem' ':(glob)**/*.key' ':(glob)**/*.p12' ':(glob)**/*.pfx' ':(glob)**/*.jks' \

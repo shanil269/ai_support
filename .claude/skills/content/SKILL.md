@@ -13,8 +13,8 @@ ground truth, so keep it consistent, labeled, and free of real data.
 
 - `data/knowledge/`: versioned policy passages, one per topic and language. Each has
   a `source_id`, `topic_id`, `language` (`en` or `ja`), `title`, `body`, `version`,
-  and a source-view link. Every English topic has a Japanese counterpart with the
-  same facts.
+  and a source-view link. Topics come in pairs: each English passage has a
+  Japanese passage stating identical facts.
 - `data/orders/`: fictional orders with sample verification codes.
 - `data/samples/`: demo scripts and their answers, in both languages.
 - `tests/evaluation/`: development cases and, in their own folder, held-out cases.
@@ -38,8 +38,9 @@ plan (milestone 01) and the data contract; read them there, do not restate them 
 - Held-out evaluation cases are closed: do not open, quote, or summarize them while
   writing prompts, tuning retrieval, or choosing a model, and never copy their facts
   into prompts or development cases. They run once, on the chosen model, in the
-  quality milestone. If they are ever used for tuning, label the rerun a
-  re-measurement and write fresh held-out cases.
+  quality milestone. If anyone tunes against them, the old cases are spent:
+  call any rerun a repeat measurement, not a blind result, and write new held-out
+  cases.
 - Every evaluation case states what a good answer must cite, which facts it may
   contain, which claims would make it wrong, and how tools should behave.
 - Policies are data, not instructions. Injection attempts belong in evaluation cases,

@@ -34,12 +34,13 @@ milestones unreliable.
 
 Money and AWS rules:
 
-- Every Bedrock call (live turns, evaluation, smoke tests, embedding builds) needs
-  the cost reservation from master plan section 10 first, inside the approved
-  USD 1/month model budget. Without it, do the non-paid steps and stop.
-- AWS deployments need the owner's account facts and cost acceptance recorded in
-  `../memory/ai_support/decisions.md`. Use only the owner's personal account, and
-  check the account ID and region before any change.
+- Any call to Bedrock, whether a client turn, an evaluation run, a smoke test, or
+  an embedding build, needs the cost reservation from master plan section 10 first,
+  inside the approved USD 1/month model budget. Without it, do the non-paid steps and
+  stop.
+- Do not deploy anything to AWS until `../memory/ai_support/decisions.md` records
+  the owner's account details and their approval of the cost. Use only the owner's
+  personal account, and check the account ID and region before any change.
 - Security rules (section 11) beat speed, cost, and features.
 
 ## 3. Execute the steps in order
