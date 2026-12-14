@@ -10,11 +10,19 @@ if [ "$branch" = "main" ] && git rev-parse -q --verify HEAD >/dev/null; then
   exit 1
 fi
 
-# Private paths that must never be staged.
-blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^plan/|(^|/)\.env($|\.)|\.(pem|key|p12|pfx)$|(^|/)\.aws/|(^|/)samconfig\.toml$|settings\.local\.json$' | grep -vE '(^|/)\.env\.example$' || true)
+# Private paths that must never be staged. Pathspecs match the real path, so
+# unusual names (non-ASCII, quotes, backslashes) cannot slip past a text pattern.
+blocked=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -- \
+  'plan/' \
+  ':(glob)**/.env' ':(glob)**/.env.*' ':(exclude,glob)**/.env.example' \
+  ':(glob)**/.envrc' \
+  ':(glob)**/*.pem' ':(glob)**/*.key' ':(glob)**/*.p12' ':(glob)**/*.pfx' ':(glob)**/*.jks' \
+  ':(glob)**/id_rsa*' ':(glob)**/id_ed25519*' ':(glob)**/id_ecdsa*' \
+  ':(glob)**/.aws/**' ':(glob)**/credentials' ':(glob)**/samconfig.toml' \
+  ':(glob)**/settings.local.json')
 if [ -n "$blocked" ]; then
   echo "pre-commit: these private files must not be committed:" >&2
-  echo "$blocked" >&2
+  printf '%s\n' "$blocked" >&2
   exit 1
 fi
 

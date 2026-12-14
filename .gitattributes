@@ -1,0 +1,3 @@
+# Vendored third-party skills are kept byte-for-byte; skip whitespace checks there.
+.claude/skills/impeccable/** -whitespace
+.claude/skills/playwright-cli/** -whitespace

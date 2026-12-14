@@ -430,4 +430,3 @@ available under the Apache 2.0 license (https://github.com/puppeteer/puppeteer/b
    See the License for the specific language governing permissions and
    limitations under the License.
 ```
-

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Local merge commits get the same checks as normal commits.
+set -eu
+exec "$(git rev-parse --show-toplevel)/.githooks/pre-commit"

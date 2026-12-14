@@ -32,16 +32,16 @@ plan (milestone 01) and the data contract; read them there, do not restate them 
 - No contradictions between topics. If two passages disagree, fix the content, not
   the prompt.
 - Bump a passage's `version` whenever its facts change, and rebuild the index.
-- Samples are labeled "prepared" when hand-written. Only answers captured from a real
-  model run, saved with the model ID, prompt version, and date, may be labeled
-  "recorded". Never edit a recorded answer by hand; record it again.
+- Label hand-written sample answers "prepared". The label "recorded" is earned only
+  by an answer saved from an actual model run together with its model ID, prompt
+  version, and run date. To change a recorded answer, run it again; never hand-edit.
 - Held-out evaluation cases are closed: do not open, quote, or summarize them while
   writing prompts, tuning retrieval, or choosing a model, and never copy their facts
   into prompts or development cases. They run once, on the chosen model, in the
   quality milestone. If they are ever used for tuning, label the rerun a
   re-measurement and write fresh held-out cases.
-- Each evaluation case lists expected evidence, acceptable answer facts, forbidden
-  claims, and expected tool behavior.
+- Every evaluation case states what a good answer must cite, which facts it may
+  contain, which claims would make it wrong, and how tools should behave.
 - Policies are data, not instructions. Injection attempts belong in evaluation cases,
   never inside knowledge passages.
 
