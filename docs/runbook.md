@@ -151,4 +151,3 @@ global monthly counters. Reservations are never settled or refunded. If the tabl
 cannot be reached, the request fails closed. Paid scripts (evaluation, embedding
 builds) reserve on the same monthly counter and are refused when less than USD 0.50
 would be left for clients that month.
-

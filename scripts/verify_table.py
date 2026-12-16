@@ -5,18 +5,20 @@ Run it yourself with short-lived SSO credentials after deploying the data stack:
   cd apps/api
   AWS_PROFILE=... AWS_REGION=... uv run python ../../scripts/verify_table.py --table <name>
 
-It creates one throwaway session (24-hour expiry) and makes reservations at cost 0, so
-the month's reserved budget does not change. It adds 1 turn to today's global and
-monthly turn counters and to one throwaway invite's daily counter. It shows that a
-second turn inside the rate window is refused, that a throwaway invite with a daily
-limit of 1 is refused on its second turn, and that the script reservation refuses a
-cost that would cut into the client reserve. Nothing calls Bedrock.
+It creates throwaway sessions (24-hour expiry) and makes reservations at cost 0, so the
+month's reserved budget does not change; it adds at most 3 turns to today's global and
+monthly turn counters. It shows that a second turn inside the rate window is refused,
+that a throwaway invite with a daily limit of 1 is refused on its second turn, that 8
+parallel reservations on an invite limited to 2 per day let exactly 2 through (real
+DynamoDB transaction isolation), and that the script reservation refuses a cost that
+would cut into the client reserve. Nothing calls Bedrock.
 """
 
 import argparse
 import secrets
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "api"))
@@ -44,8 +46,23 @@ def run(store: Store, now: int) -> list[str]:
             Reservation.INVITE_DAILY,
         ),
     ]
+    parallel_invite = "inv_verify_" + secrets.token_hex(4)
+    parallel = ["verify-" + secrets.token_hex(8) for _ in range(8)]
+    for sid in parallel:
+        store.create_session(SessionRecord(sid, parallel_invite, 0, 0, 0, False, now + SESSION_TTL))
+    with ThreadPoolExecutor(len(parallel)) as pool:
+        outcomes = list(
+            pool.map(
+                lambda sid: store.reserve_turn(sid, parallel_invite, 2, 0, now, caps), parallel
+            )
+        )
+    admitted = outcomes.count(Reservation.OK)
     lines = []
-    failed = False
+    failed = admitted != 2
+    lines.append(
+        f"{'PASS' if not failed else 'FAIL'}  8 parallel turns on an invite limited to 2: "
+        f"{admitted} admitted"
+    )
     for label, got, expected in results:
         ok = got is expected
         failed |= not ok
@@ -56,8 +73,8 @@ def run(store: Store, now: int) -> list[str]:
     lines.append(
         f"{'PASS' if refused else 'FAIL'}  script reservation over the client reserve refused"
     )
-    store.end_session(first)
-    store.end_session(second)
+    for sid in (first, second, *parallel):
+        store.end_session(sid)
     lines.append("FAILED" if failed else "All conditional writes behaved as expected.")
     return lines
 

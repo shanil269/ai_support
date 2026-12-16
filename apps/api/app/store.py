@@ -318,7 +318,8 @@ class DynamoStore:
         cost: int,
         now: int,
     ) -> dict[str, Any]:
-        # A counter whose expiry has passed (TTL cleanup pending) starts again from zero.
+        # Day and month keys change long before the 35-day expiry, so a counter is never
+        # reused after it expires; expires_at only drives TTL cleanup.
         return {
             "TableName": self._table,
             "Key": {"pk": _s(key[0]), "sk": _s(key[1])},
@@ -340,6 +341,8 @@ class DynamoStore:
         self, session_id: str, invite_id: str, invite_limit: int, cost: int, now: int, caps: Caps
     ) -> Reservation:
         """One transaction: the session item and all three counters, or nothing."""
+        if cost > caps.monthly_budget_micro:
+            return Reservation.MONTHLY_BUDGET  # a new month item would skip the room check
         keys = counter_keys(invite_id, day_key(now), month_key(now))
         session_update = {
             "TableName": self._table,

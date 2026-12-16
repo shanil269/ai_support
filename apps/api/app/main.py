@@ -549,6 +549,9 @@ def register_routes(app: FastAPI) -> None:
         return TicketConfirmResponse(ticket_id=stored.ticket_id, status="created")
 
 
+# A call that times out keeps its worker thread until the provider returns; calls queued
+# behind a full pool are cancelled at the timeout and never reach the provider (safe).
+# Lambda reserved concurrency (2) bounds how many requests can wait here at once.
 _provider_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="provider")
 
 

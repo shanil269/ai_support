@@ -1,7 +1,6 @@
 """The DynamoDB and SSM implementations, against moto (no AWS account, no network)."""
 
 from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import boto3
@@ -149,24 +148,25 @@ def test_monthly_budget(store: DynamoStore) -> None:
     assert reserve(store, "s2", NOW, caps=caps) is Reservation.MONTHLY_BUDGET
 
 
-def test_parallel_reservations_never_oversubscribe(store: DynamoStore) -> None:
+# moto does not isolate transactions across threads, so concurrency is proven on the
+# MemoryStore and the API (tests/test_caps.py) and on the real table by
+# scripts/verify_table.py. These tests check the transaction logic one call at a time.
+
+
+def test_many_reservations_stop_exactly_at_the_cap(store: DynamoStore) -> None:
     for i in range(12):
         store.create_session(session(f"p{i}"))
-    with ThreadPoolExecutor(12) as pool:
-        results = list(
-            pool.map(lambda i: reserve(store, f"p{i}", NOW, invite=f"inv_{i}"), range(12))
-        )
-    ok = results.count(Reservation.OK)
+    results = [reserve(store, f"p{i}", NOW, invite=f"inv_{i}") for i in range(12)]
+    assert results.count(Reservation.OK) == CAPS.global_daily_turns
     day = store.usage("USAGE#GLOBAL", f"DAY#{day_key(NOW)}", NOW)
-    assert ok <= CAPS.global_daily_turns
-    assert day.turns == ok and day.cost_micro == ok * 1000
+    assert (day.turns, day.cost_micro) == (5, 5000)
 
 
-def test_last_session_turn_race(store: DynamoStore) -> None:
-    store.create_session(session(turn_count=7, last_turn_at=NOW - 100))
-    with ThreadPoolExecutor(2) as pool:
-        results = list(pool.map(lambda _: reserve(store, "s1", NOW), range(2)))
-    assert results.count(Reservation.OK) == 1
+def test_a_turn_costing_more_than_the_whole_budget_is_refused(store: DynamoStore) -> None:
+    store.create_session(session())
+    caps = Caps(monthly_budget_micro=500)
+    assert reserve(store, "s1", NOW, cost=1000, caps=caps) is Reservation.MONTHLY_BUDGET
+    assert store.usage("USAGE#GLOBAL", f"MONTH#{month_key(NOW)}", NOW).turns == 0
 
 
 def test_script_reservation_keeps_the_client_reserve(store: DynamoStore) -> None:
@@ -196,11 +196,10 @@ def test_tickets_idempotent_limited_and_deleted(store: DynamoStore) -> None:
     assert store.create_ticket(ticket("z", sid="s2"), 9, NOW)[0] is TicketResult.ENDED
 
 
-def test_parallel_duplicate_confirms_create_one_ticket(store: DynamoStore) -> None:
+def test_repeated_confirms_create_one_ticket(store: DynamoStore) -> None:
     store.create_session(session())
-    with ThreadPoolExecutor(6) as pool:
-        results = list(pool.map(lambda _: store.create_ticket(ticket("k"), 3, NOW), range(6)))
-    assert [r for r, _ in results].count(TicketResult.CREATED) == 1
+    results = [store.create_ticket(ticket("k"), 3, NOW)[0] for _ in range(3)]
+    assert results == [TicketResult.CREATED, TicketResult.EXISTS, TicketResult.EXISTS]
     record = store.get_session("s1", NOW)
     assert record is not None and record.ticket_count == 1
 
