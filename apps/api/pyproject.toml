@@ -1,0 +1,41 @@
+[project]
+name = "support-desk-api"
+version = "0.1.0"
+description = "FastAPI backend for the Support Desk AI demo (fictional shop data only)."
+requires-python = "==3.13.*"
+dependencies = [
+    "fastapi==0.168.1",
+    "mangum==0.22.0",
+    "pydantic==2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "mypy==2.4.1",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["app", "scripts", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
