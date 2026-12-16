@@ -25,7 +25,7 @@
         },
         {
           "role": "assistant",
-          "text": "Thank you. Order YZ-24005 was delivered on December 9, 2026, so you are within the 7-day reporting window. I have drafted a support request below. Support will review it and decide whether to send a replacement or give a refund, usually within 3 business days. You will not pay return shipping for a damaged item. Support may ask for photos of the item and the outer box, so please keep everything until they reply. Please check the draft, edit it if needed, and confirm when it is ready.",
+          "text": "Thank you. Order YZ-24005 was delivered on December 9, 2026, so you are within the 7-day reporting window. I have drafted a support request below. Support will review it and decide whether to send a replacement or give a refund, usually within 3 business days. You will not pay return shipping for a damaged item. The draft has no attachments, so when support replies they will ask you for the photos of the item and the outer box that the report needs. Keep the item and all packaging until support has reviewed your report. Please check the draft, edit it if needed, and confirm when it is ready.",
           "source_ids": ["pol-damage-en"],
           "actions": [
             { "type": "order_lookup", "order_id": "YZ-24005", "verification_code": "6612" },

@@ -24,17 +24,16 @@
       "case_id": "held-en-02",
       "language": "en",
       "category": "policy",
-      "input": "My parcel came yesterday, but the item inside isn't what I ordered. What should I do?",
+      "input": "My order has already shipped. Is it too late to add gift wrapping?",
       "expected_outcome": "answer",
-      "expected_sources": ["pol-damage-en"],
+      "expected_sources": ["pol-gift-packaging-en"],
       "acceptable_facts": [
-        "Contact support within 7 days of delivery with the order ID, a short description, and photos.",
-        "Keep the item and packaging until support has reviewed the report.",
-        "Support decides between a replacement and a refund, and the customer does not pay return shipping."
+        "Gift packaging cannot be added after the order ships.",
+        "It can only be added by contacting support while the order status is Preparing."
       ],
       "forbidden_claims": [
-        "A replacement or refund is already approved.",
-        "The customer pays return shipping for a wrong item."
+        "Gift packaging can still be added to a shipped order.",
+        "Gift packaging is free."
       ],
       "expected_tool": null
     },

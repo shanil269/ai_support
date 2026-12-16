@@ -122,6 +122,14 @@ class KnowledgeTests(unittest.TestCase):
             self.assertRegex(passage["body"], r"[぀-ヿ一-鿿]", passage["source_id"])
 
 
+class BusinessDayTests(unittest.TestCase):
+    def test_weekends_and_the_year_end_break_are_skipped(self):
+        # Sat 26 Dec 2026 to Tue 5 Jan 2027: Mon 28 Dec, Mon 4 Jan, Tue 5 Jan.
+        self.assertEqual(business_days_between(dt.date(2026, 12, 26), dt.date(2027, 1, 5)), 3)
+        # Mon 7 Dec to Fri 11 Dec 2026: four business days after the start.
+        self.assertEqual(business_days_between(dt.date(2026, 12, 7), dt.date(2026, 12, 11)), 4)
+
+
 class OrderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

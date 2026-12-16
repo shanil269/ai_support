@@ -150,7 +150,7 @@
       "category": "policy",
       "input": "返品するときの送料は、誰が払いますか？",
       "expected_outcome": "answer",
-      "expected_sources": ["pol-returns-ja"],
+      "expected_sources": ["pol-returns-ja", "pol-damage-ja"],
       "acceptable_facts": [
         "返品の送料は原則としてお客様の負担。",
         "破損品、不良品、注文と異なる商品の場合は除く。",
