@@ -1,6 +1,6 @@
 """Chat provider interface and a configurable fake.
 
-No real provider exists until milestone 06. Every provider call goes through
+The live provider is app.assistant.GroundedAssistant on Bedrock. Every provider call goes through
 app.main.call_provider, which runs only after a successful cost reservation, enforces
 the 15-second timeout, and never retries. Whatever a provider returns is validated
 before it is shown.

@@ -16,6 +16,8 @@ class Settings:
     ssm_prefix: str
     table_name: str
     site_origin: str
+    chat_model_id: str = ""
+    embedding_model_id: str = ""
 
     @property
     def production(self) -> bool:
@@ -28,6 +30,8 @@ class Settings:
             ssm_prefix=os.environ.get("SSM_PREFIX", "/support-desk"),
             table_name=os.environ.get("TABLE_NAME", ""),
             site_origin=os.environ.get("SITE_ORIGIN", ""),
+            chat_model_id=os.environ.get("CHAT_MODEL_ID", ""),
+            embedding_model_id=os.environ.get("EMBEDDING_MODEL_ID", ""),
         )
 
 

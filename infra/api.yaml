@@ -55,6 +55,8 @@ Resources:
             Fn::Sub: "${AppName}-table-name"
           SSM_PREFIX: !Sub "/${AppName}"
           SITE_ORIGIN: !Ref SiteOrigin
+          CHAT_MODEL_ID: !Ref ChatModelArn
+          EMBEDDING_MODEL_ID: !Ref EmbeddingModelArn
       FunctionUrlConfig:
         AuthType: NONE
         Cors:
