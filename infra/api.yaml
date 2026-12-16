@@ -1,0 +1,102 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  api stack (draft) - FastAPI on Lambda behind a Function URL. Deploy only after the
+  owner accepts the public-endpoint cost. Secrets and the live flag live in SSM and
+  are created by scripts, never by this template. Not deployed yet.
+
+Parameters:
+  AppName:
+    Type: String
+    Default: support-desk
+    AllowedPattern: "^[a-z][a-z0-9-]{2,30}$"
+  SiteOrigin:
+    Type: String
+    Description: The web stack's https origin, the only CORS origin allowed.
+    AllowedPattern: "^https://[a-z0-9.-]+$"
+  ChatModelArn:
+    Type: String
+    Description: ARN of the chosen Bedrock chat model or inference profile (milestone 06).
+  EmbeddingModelArn:
+    Type: String
+    Description: ARN of the chosen Bedrock embedding model (milestone 06).
+  ReservedConcurrency:
+    Type: Number
+    Default: 2
+    MinValue: 0
+    MaxValue: 2
+
+Resources:
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AppName}-api"
+      RetentionInDays: 7
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AppName}-api"
+      CodeUri: ../apps/api/
+      Handler: app.main.handler
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 35
+      ReservedConcurrentExecutions: !Ref ReservedConcurrency
+      LoggingConfig:
+        LogGroup: !Ref ApiLogs
+        LogFormat: JSON
+      # Non-secret configuration only. Secrets are read from SSM at runtime.
+      Environment:
+        Variables:
+          APP_ENV: production
+          TABLE_NAME: !ImportValue
+            Fn::Sub: "${AppName}-table-name"
+          SSM_PREFIX: !Sub "/${AppName}"
+          SITE_ORIGIN: !Ref SiteOrigin
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins: [!Ref SiteOrigin]
+          AllowMethods: [GET, POST, DELETE]
+          AllowHeaders: [content-type, authorization, idempotency-key]
+          MaxAge: 600
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: Table
+              Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
+                - dynamodb:Query
+                - dynamodb:TransactWriteItems
+                - dynamodb:ConditionCheckItem
+              Resource: !ImportValue
+                Fn::Sub: "${AppName}-table-arn"
+            - Sid: Parameters
+              Effect: Allow
+              Action:
+                - ssm:GetParameter
+                - ssm:GetParametersByPath
+              Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${AppName}/*"
+            - Sid: DecryptParametersOnly
+              Effect: Allow
+              Action: kms:Decrypt
+              Resource: "*"
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub "ssm.${AWS::Region}.amazonaws.com"
+            - Sid: ChosenModelsOnly
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Ref ChatModelArn
+                - !Ref EmbeddingModelArn
+
+Outputs:
+  ApiUrl:
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl

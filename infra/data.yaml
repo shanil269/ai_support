@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  data stack (draft) - one on-demand DynamoDB table for sessions, tickets, usage
+  counters, and failed-attempt counters. No public endpoint. Not deployed yet.
+
+Parameters:
+  AppName:
+    Type: String
+    Default: support-desk
+    AllowedPattern: "^[a-z][a-z0-9-]{2,30}$"
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      TableClass: STANDARD
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      # Items carry an expiry; deletion is asynchronous, so reads also check it.
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: false # AWS-owned key: encrypted at rest, no KMS charge
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false # demo data only, kept for at most 35 days
+
+Outputs:
+  TableName:
+    Value: !Ref Table
+    Export:
+      Name: !Sub "${AppName}-table-name"
+  TableArn:
+    Value: !GetAtt Table.Arn
+    Export:
+      Name: !Sub "${AppName}-table-arn"
