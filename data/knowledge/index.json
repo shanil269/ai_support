@@ -1,0 +1,43 @@
+{
+ "corpus_version": 1,
+ "embedding_model": null,
+ "dimensions": null,
+ "languages": {
+  "en": {
+   "corpus_sha256": "13ae8842035dbe681f56b2cf52818420fc2b558ac94f95cb4a9fbb622dc4e365",
+   "source_ids": [
+    "pol-shipping-areas-en",
+    "pol-processing-time-en",
+    "pol-delivery-estimates-en",
+    "pol-tracking-en",
+    "pol-delays-en",
+    "pol-damage-en",
+    "pol-returns-en",
+    "pol-return-exclusions-en",
+    "pol-cancellation-en",
+    "pol-address-correction-en",
+    "pol-gift-packaging-en",
+    "pol-support-contact-en"
+   ],
+   "vectors": null
+  },
+  "ja": {
+   "corpus_sha256": "8622a37e61bdf9eed2b6db780c5226533c5c29335422e85a1784879be0f99f95",
+   "source_ids": [
+    "pol-shipping-areas-ja",
+    "pol-processing-time-ja",
+    "pol-delivery-estimates-ja",
+    "pol-tracking-ja",
+    "pol-delays-ja",
+    "pol-damage-ja",
+    "pol-returns-ja",
+    "pol-return-exclusions-ja",
+    "pol-cancellation-ja",
+    "pol-address-correction-ja",
+    "pol-gift-packaging-ja",
+    "pol-support-contact-ja"
+   ],
+   "vectors": null
+  }
+ }
+}

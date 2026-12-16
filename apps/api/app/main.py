@@ -163,7 +163,26 @@ def aws_services(settings: Settings) -> Services:
         settings=settings,
         params=SsmParameterStore(boto3.client("ssm", config=config)),
         store=DynamoStore(boto3.client("dynamodb", config=config), settings.table_name),
+        provider=bedrock_provider(settings),
     )
+
+
+def bedrock_provider(settings: Settings) -> ChatProvider | None:
+    """The live assistant, or None (offline) when no chat model is configured."""
+    if not settings.chat_model_id:
+        return None
+    import boto3  # noqa: PLC0415
+
+    from app.assistant import GroundedAssistant  # noqa: PLC0415
+    from app.bedrock import BedrockChatModel, BedrockEmbedder, bedrock_config  # noqa: PLC0415
+
+    client = boto3.client("bedrock-runtime", config=bedrock_config())
+    embedder = (
+        BedrockEmbedder(client, settings.embedding_model_id)
+        if settings.embedding_model_id
+        else None
+    )
+    return GroundedAssistant(BedrockChatModel(client, settings.chat_model_id), embedder)
 
 
 # --- errors and logging -------------------------------------------------------------

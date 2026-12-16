@@ -30,6 +30,9 @@ jobs:
           uv run mypy
           uv run pytest -q
           uv run pip-audit --strict --progress-spinner off
+      - name: Knowledge index matches the corpus
+        working-directory: apps/api
+        run: uv run python ../../scripts/build_index.py --check
       - name: Infrastructure validation
         run: uvx --from cfn-lint==1.63.0 cfn-lint infra/*.yaml
 

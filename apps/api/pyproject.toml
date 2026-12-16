@@ -37,7 +37,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "N"]
 [tool.mypy]
 strict = true
 python_version = "3.13"
-files = ["app", "scripts", "tests", "../../scripts/invite.py", "../../scripts/setup_ssm.py", "../../scripts/verify_table.py"]
+files = ["app", "scripts", "tests", "../../scripts/invite.py", "../../scripts/setup_ssm.py", "../../scripts/verify_table.py", "../../scripts/build_index.py", "../../scripts/evaluate.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
