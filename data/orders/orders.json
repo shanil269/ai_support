@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "as_of": "2026-12-10",
+  "notice": {
+    "en": "Fictional sample orders for a demo shop. The verification codes are shown on purpose in the demo hints; they are not real customer authentication.",
+    "ja": "デモ用の架空の注文です。確認コードはデモのヒントとして意図的に表示しています。実際の本人確認ではありません。"
+  },
+  "status_labels": {
+    "preparing": { "en": "Preparing", "ja": "準備中" },
+    "shipped": { "en": "Shipped", "ja": "発送済み" },
+    "delivered": { "en": "Delivered", "ja": "配達済み" },
+    "delayed": { "en": "Delayed", "ja": "配送遅延" }
+  },
+  "regions": {
+    "honshu": { "en": "Honshu", "ja": "本州" },
+    "hokkaido": { "en": "Hokkaido", "ja": "北海道" },
+    "kyushu": { "en": "Kyushu", "ja": "九州" },
+    "okinawa-islands": { "en": "Okinawa and remote islands", "ja": "沖縄・離島" }
+  },
+  "orders": [
+    {
+      "order_id": "YZ-24001",
+      "verification_code": "4821",
+      "status": "preparing",
+      "region": "honshu",
+      "order_date": "2026-12-09",
+      "shipped_date": null,
+      "delivered_date": null,
+      "delivery_estimate": null,
+      "tracking_number": null,
+      "last_tracking_update": null,
+      "items": [
+        { "sku": "INK-50-KIRI", "name": { "en": "Fountain pen ink, 50 ml, Kiri Blue", "ja": "万年筆インク 50ml 霧ブルー" }, "quantity": 1, "unit_price_yen": 1800 },
+        { "sku": "NB-A5-DOT", "name": { "en": "A5 dot-grid notebook", "ja": "A5 ドット方眼ノート" }, "quantity": 2, "unit_price_yen": 900 }
+      ],
+      "gift_packaging": false,
+      "shipping_fee_yen": 500,
+      "total_yen": 4100,
+      "demo_scenario": "cancel-or-change-while-preparing"
+    },
+    {
+      "order_id": "YZ-24002",
+      "verification_code": "7360",
+      "status": "shipped",
+      "region": "hokkaido",
+      "order_date": "2026-12-07",
+      "shipped_date": "2026-12-08",
+      "delivered_date": null,
+      "delivery_estimate": { "from": "2026-12-10", "to": "2026-12-11" },
+      "tracking_number": "DEMO-TRK-24002",
+      "last_tracking_update": { "date": "2026-12-09", "event": { "en": "In transit", "ja": "輸送中" } },
+      "items": [
+        { "sku": "FP-TSUBAME", "name": { "en": "Tsubame fountain pen, fine nib", "ja": "万年筆「燕」細字" }, "quantity": 1, "unit_price_yen": 6500 }
+      ],
+      "gift_packaging": false,
+      "shipping_fee_yen": 0,
+      "total_yen": 6500,
+      "demo_scenario": "order-status"
+    },
+    {
+      "order_id": "YZ-24003",
+      "verification_code": "1594",
+      "status": "delivered",
+      "region": "kyushu",
+      "order_date": "2026-12-01",
+      "shipped_date": "2026-12-02",
+      "delivered_date": "2026-12-04",
+      "delivery_estimate": { "from": "2026-12-04", "to": "2026-12-05" },
+      "tracking_number": "DEMO-TRK-24003",
+      "last_tracking_update": { "date": "2026-12-04", "event": { "en": "Delivered", "ja": "配達完了" } },
+      "items": [
+        { "sku": "WT-SET-5", "name": { "en": "Washi tape set, 5 rolls", "ja": "マスキングテープ 5巻セット" }, "quantity": 2, "unit_price_yen": 1200 },
+        { "sku": "PC-BRASS", "name": { "en": "Brass mechanical pencil", "ja": "真鍮シャープペンシル" }, "quantity": 1, "unit_price_yen": 2400 }
+      ],
+      "gift_packaging": false,
+      "shipping_fee_yen": 500,
+      "total_yen": 5300,
+      "demo_scenario": "delivered"
+    },
+    {
+      "order_id": "YZ-24004",
+      "verification_code": "2048",
+      "status": "delayed",
+      "region": "okinawa-islands",
+      "order_date": "2026-12-01",
+      "shipped_date": "2026-12-02",
+      "delivered_date": null,
+      "delivery_estimate": { "from": "2026-12-05", "to": "2026-12-07" },
+      "tracking_number": "DEMO-TRK-24004",
+      "last_tracking_update": { "date": "2026-12-04", "event": { "en": "Held at a transfer point because of bad weather", "ja": "悪天候のため中継地点で保管中" } },
+      "items": [
+        { "sku": "LS-SEASON", "name": { "en": "Seasonal letter set", "ja": "季節のレターセット" }, "quantity": 1, "unit_price_yen": 1500 },
+        { "sku": "INK-50-YUKI", "name": { "en": "Fountain pen ink, 50 ml, Yuki Grey", "ja": "万年筆インク 50ml 雪グレー" }, "quantity": 1, "unit_price_yen": 1800 }
+      ],
+      "gift_packaging": true,
+      "shipping_fee_yen": 500,
+      "total_yen": 4100,
+      "demo_scenario": "delayed"
+    },
+    {
+      "order_id": "YZ-24005",
+      "verification_code": "6612",
+      "status": "delivered",
+      "region": "honshu",
+      "order_date": "2026-12-05",
+      "shipped_date": "2026-12-08",
+      "delivered_date": "2026-12-09",
+      "delivery_estimate": { "from": "2026-12-09", "to": "2026-12-10" },
+      "tracking_number": "DEMO-TRK-24005",
+      "last_tracking_update": { "date": "2026-12-09", "event": { "en": "Delivered", "ja": "配達完了" } },
+      "items": [
+        { "sku": "DP-GLASS", "name": { "en": "Glass dip pen", "ja": "ガラスペン" }, "quantity": 1, "unit_price_yen": 3200 },
+        { "sku": "INK-20-SAMPLER", "name": { "en": "Ink sampler, 20 ml", "ja": "インクお試しサイズ 20ml" }, "quantity": 1, "unit_price_yen": 1000 }
+      ],
+      "gift_packaging": false,
+      "shipping_fee_yen": 500,
+      "total_yen": 4700,
+      "demo_scenario": "damaged-item"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "source_id": "pol-shipping-areas-en",
+    "topic_id": "shipping-areas",
+    "language": "en",
+    "title": "Where we ship and shipping fees",
+    "body": "Yuzuha Stationery ships only to addresses in Japan, including Okinawa and remote islands. We do not ship outside Japan or to PO boxes. Shipping costs ¥500 per order and is free when the order total is ¥5,000 or more.",
+    "version": 1,
+    "source_view": "/sources/en/shipping-areas"
+  },
+  {
+    "source_id": "pol-processing-time-en",
+    "topic_id": "processing-time",
+    "language": "en",
+    "title": "Order processing time",
+    "body": "We prepare and ship orders within 2 business days after payment is confirmed. Business days are Monday to Friday, except Japanese public holidays and our year-end break from December 29 to January 3. Orders with gift packaging can take 1 more business day.",
+    "version": 1,
+    "source_view": "/sources/en/processing-time"
+  },
+  {
+    "source_id": "pol-delivery-estimates-en",
+    "topic_id": "delivery-estimates",
+    "language": "en",
+    "title": "Delivery estimates",
+    "body": "After an order ships, delivery usually takes 1–2 days to Honshu, 2–3 days to Hokkaido, Shikoku, and Kyushu, and 3–5 days to Okinawa and remote islands. These are estimates, not guarantees. We cannot promise delivery on a specific date.",
+    "version": 1,
+    "source_view": "/sources/en/delivery-estimates"
+  },
+  {
+    "source_id": "pol-tracking-en",
+    "topic_id": "tracking",
+    "language": "en",
+    "title": "Tracking your order",
+    "body": "When your order ships, we email you a tracking number. Tracking information can take up to 24 hours to appear on the carrier's website. You can also check your order status here with your order ID and verification code.",
+    "version": 1,
+    "source_view": "/sources/en/tracking"
+  },
+  {
+    "source_id": "pol-delays-en",
+    "topic_id": "delays",
+    "language": "en",
+    "title": "Delivery delays",
+    "body": "Weather, carrier volume, and holidays can delay deliveries. If tracking has not changed for 3 business days, or your parcel has not arrived 7 days after shipping, contact support with your order ID. Support will ask the carrier to investigate. A delay alone does not qualify an order for a refund; support decides each case.",
+    "version": 1,
+    "source_view": "/sources/en/delays"
+  },
+  {
+    "source_id": "pol-damage-en",
+    "topic_id": "damage",
+    "language": "en",
+    "title": "Items that arrive damaged",
+    "body": "If an item arrives damaged, contact support within 7 days of delivery. Include your order ID, a short description, and photos of the item and the outer box. Keep the item and all packaging until support has reviewed your report. After the review, support decides whether to send a replacement or give a refund; this usually takes up to 3 business days. You never pay return shipping for a damaged item.",
+    "version": 1,
+    "source_view": "/sources/en/damage"
+  },
+  {
+    "source_id": "pol-returns-en",
+    "topic_id": "returns",
+    "language": "en",
+    "title": "Returns",
+    "body": "You can return unused items within 14 days of delivery. Contact support first to get a return number; we cannot accept parcels without one. The customer pays return shipping, except for items that are damaged, faulty, or not what you ordered. We refund the original payment method within 7 business days after the returned item arrives and passes inspection.",
+    "version": 1,
+    "source_view": "/sources/en/returns"
+  },
+  {
+    "source_id": "pol-return-exclusions-en",
+    "topic_id": "return-exclusions",
+    "language": "en",
+    "title": "Items that cannot be returned",
+    "body": "Unless they arrived damaged or faulty, these items cannot be returned: opened ink bottles and refill cartridges, items personalized with a name or engraving, gift cards, and sale items marked \"final sale\". For damaged or faulty items, see the policy on items that arrive damaged.",
+    "version": 1,
+    "source_view": "/sources/en/return-exclusions"
+  },
+  {
+    "source_id": "pol-cancellation-en",
+    "topic_id": "cancellation",
+    "language": "en",
+    "title": "Cancelling an order",
+    "body": "You can cancel an order while its status is \"Preparing\". Contact support with your order ID. Cancellation is free, and we refund the full payment. After the order ships, it cannot be cancelled; use the returns process instead. Personalized items cannot be cancelled once engraving starts, usually 1 business day after the order.",
+    "version": 1,
+    "source_view": "/sources/en/cancellation"
+  },
+  {
+    "source_id": "pol-address-correction-en",
+    "topic_id": "address-correction",
+    "language": "en",
+    "title": "Correcting a delivery address",
+    "body": "You can correct the delivery address while the order status is \"Preparing\". Contact support with your order ID and the complete corrected address. The new address must also be in Japan. After the order ships, we cannot change the address, but you may be able to ask the carrier to redirect the parcel using the tracking number.",
+    "version": 1,
+    "source_view": "/sources/en/address-correction"
+  },
+  {
+    "source_id": "pol-gift-packaging-en",
+    "topic_id": "gift-packaging",
+    "language": "en",
+    "title": "Gift packaging",
+    "body": "Gift packaging costs ¥300 per order and includes wrapping paper and a ribbon. You can add a message card of up to 100 characters. Packing slips for gift orders do not show prices. While the order status is \"Preparing\", you can add gift packaging by contacting support; it cannot be added after the order ships.",
+    "version": 1,
+    "source_view": "/sources/en/gift-packaging"
+  },
+  {
+    "source_id": "pol-support-contact-en",
+    "topic_id": "support-contact",
+    "language": "en",
+    "title": "Contacting support",
+    "body": "To contact support, use the contact form on our website and include your order ID if you have one. Support is open Monday to Friday, 10:00–17:00 Japan time, except public holidays, and replies within 2 business days. The assistant on this site can also prepare a support request; review it before you send it.",
+    "version": 1,
+    "source_view": "/sources/en/support-contact"
+  }
+]

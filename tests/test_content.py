@@ -1,0 +1,213 @@
+"""Cross-checks for the fictional shop content.
+
+Run with: python3 -m unittest discover -s tests -p 'test_*.py'
+Standard library only. Reads data files; never calls a model or the network.
+"""
+
+import datetime as dt
+import json
+import re
+import unittest
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KNOWLEDGE = ROOT / "data" / "knowledge"
+ORDERS = ROOT / "data" / "orders" / "orders.json"
+LANGUAGES = ("en", "ja")
+
+# Facts the orders must agree with, taken from the shipping, processing, and
+# delivery-estimate policies. If a policy changes, change these and the orders.
+SHIPPING_FEE = 500
+FREE_SHIPPING_FROM = 5000
+GIFT_PACKAGING_FEE = 300
+PROCESSING_DAYS = 2
+GIFT_EXTRA_DAYS = 1
+DELIVERY_DAYS = {"honshu": (1, 2), "hokkaido": (2, 3), "kyushu": (2, 3), "okinawa-islands": (3, 5)}
+DELAY_NO_UPDATE_DAYS = 3
+DAMAGE_REPORT_DAYS = 7
+
+MONTHS = {
+    name: str(number)
+    for number, name in enumerate(
+        ["january", "february", "march", "april", "may", "june", "july",
+         "august", "september", "october", "november", "december"], start=1)
+}
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def numbers_in(text):
+    """Numbers in a passage, so EN and JA versions can be compared."""
+    text = text.lower()
+    for name, number in MONTHS.items():
+        text = re.sub(rf"\b{name}\s+(?=\d)", number + " ", text)
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
+    return {int(match) for match in re.findall(r"\d+", text)}
+
+
+def business_days_between(start, end):
+    """Business days after start, up to and including end (weekends excluded)."""
+    days, current = 0, start
+    while current < end:
+        current += dt.timedelta(days=1)
+        if current.weekday() < 5:
+            days += 1
+    return days
+
+
+def date(value):
+    return dt.date.fromisoformat(value)
+
+
+class KnowledgeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = load_json(KNOWLEDGE / "manifest.json")
+        cls.passages = {
+            lang: load_json(KNOWLEDGE / cls.manifest["files"][lang]) for lang in LANGUAGES
+        }
+
+    def test_manifest_labels_the_shop_as_fictional(self):
+        for lang in LANGUAGES:
+            self.assertTrue(self.manifest["notice"][lang].strip())
+            self.assertTrue(self.manifest["shop"][lang].strip())
+
+    def test_every_topic_exists_once_per_language(self):
+        topics = self.manifest["topics"]
+        self.assertEqual(len(topics), 12)
+        for lang in LANGUAGES:
+            found = [p["topic_id"] for p in self.passages[lang]]
+            self.assertEqual(Counter(found), Counter(topics), lang)
+
+    def test_passage_fields(self):
+        required = {"source_id", "topic_id", "language", "title", "body", "version", "source_view"}
+        seen = set()
+        for lang in LANGUAGES:
+            for passage in self.passages[lang]:
+                self.assertEqual(set(passage), required, passage.get("source_id"))
+                self.assertEqual(passage["language"], lang)
+                self.assertEqual(passage["source_id"], f"pol-{passage['topic_id']}-{lang}")
+                self.assertEqual(passage["source_view"], f"/sources/{lang}/{passage['topic_id']}")
+                self.assertIsInstance(passage["version"], int)
+                self.assertGreaterEqual(passage["version"], 1)
+                self.assertTrue(passage["title"].strip() and passage["body"].strip())
+                self.assertNotIn(passage["source_id"], seen)
+                seen.add(passage["source_id"])
+
+    def test_english_and_japanese_state_the_same_numbers(self):
+        japanese = {p["topic_id"]: p for p in self.passages["ja"]}
+        for english in self.passages["en"]:
+            pair = japanese[english["topic_id"]]
+            self.assertEqual(numbers_in(english["body"]), numbers_in(pair["body"]), english["topic_id"])
+            self.assertEqual(english["version"], pair["version"], english["topic_id"])
+
+    def test_japanese_text_is_japanese(self):
+        for passage in self.passages["ja"]:
+            self.assertRegex(passage["body"], r"[぀-ヿ一-鿿]", passage["source_id"])
+
+
+class OrderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load_json(ORDERS)
+        cls.orders = cls.data["orders"]
+        cls.as_of = date(cls.data["as_of"])
+
+    def test_five_orders_cover_every_scenario(self):
+        self.assertEqual(len(self.orders), 5)
+        self.assertEqual(
+            Counter(o["status"] for o in self.orders),
+            Counter({"preparing": 1, "shipped": 1, "delivered": 2, "delayed": 1}),
+        )
+        self.assertIn("damaged-item", {o["demo_scenario"] for o in self.orders})
+
+    def test_ids_and_codes(self):
+        ids = [o["order_id"] for o in self.orders]
+        codes = [o["verification_code"] for o in self.orders]
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertEqual(len(set(codes)), len(codes))
+        for order in self.orders:
+            self.assertRegex(order["order_id"], r"^YZ-\d{5}$")
+            self.assertRegex(order["verification_code"], r"^\d{4}$")
+            self.assertIn(order["status"], self.data["status_labels"])
+            self.assertIn(order["region"], self.data["regions"])
+            for item in order["items"]:
+                for lang in LANGUAGES:
+                    self.assertTrue(item["name"][lang].strip())
+
+    def test_totals_follow_the_shipping_and_gift_policies(self):
+        for order in self.orders:
+            subtotal = sum(i["unit_price_yen"] * i["quantity"] for i in order["items"])
+            fee = 0 if subtotal >= FREE_SHIPPING_FROM else SHIPPING_FEE
+            gift = GIFT_PACKAGING_FEE if order["gift_packaging"] else 0
+            self.assertEqual(order["shipping_fee_yen"], fee, order["order_id"])
+            self.assertEqual(order["total_yen"], subtotal + fee + gift, order["order_id"])
+
+    def test_dates_follow_processing_and_delivery_policies(self):
+        for order in self.orders:
+            oid = order["order_id"]
+            ordered = date(order["order_date"])
+            self.assertLessEqual(ordered, self.as_of, oid)
+            if order["status"] == "preparing":
+                self.assertIsNone(order["shipped_date"], oid)
+                self.assertIsNone(order["tracking_number"], oid)
+                allowed = PROCESSING_DAYS + (GIFT_EXTRA_DAYS if order["gift_packaging"] else 0)
+                self.assertLessEqual(business_days_between(ordered, self.as_of), allowed, oid)
+                continue
+            shipped = date(order["shipped_date"])
+            allowed = PROCESSING_DAYS + (GIFT_EXTRA_DAYS if order["gift_packaging"] else 0)
+            self.assertLessEqual(business_days_between(ordered, shipped), allowed, oid)
+            low, high = DELIVERY_DAYS[order["region"]]
+            estimate = order["delivery_estimate"]
+            self.assertEqual(date(estimate["from"]), shipped + dt.timedelta(days=low), oid)
+            self.assertEqual(date(estimate["to"]), shipped + dt.timedelta(days=high), oid)
+            self.assertTrue(order["tracking_number"], oid)
+            if order["delivered_date"]:
+                delivered = date(order["delivered_date"])
+                self.assertTrue(shipped <= delivered <= self.as_of, oid)
+                self.assertEqual(order["status"], "delivered", oid)
+
+    def test_delayed_order_meets_the_delay_policy(self):
+        delayed = [o for o in self.orders if o["status"] == "delayed"]
+        self.assertEqual(len(delayed), 1)
+        order = delayed[0]
+        last = date(order["last_tracking_update"]["date"])
+        self.assertGreaterEqual(business_days_between(last, self.as_of), DELAY_NO_UPDATE_DAYS)
+        self.assertGreater(self.as_of, date(order["delivery_estimate"]["to"]))
+
+    def test_damaged_item_order_is_inside_the_report_window(self):
+        order = next(o for o in self.orders if o["demo_scenario"] == "damaged-item")
+        delivered = date(order["delivered_date"])
+        self.assertLessEqual((self.as_of - delivered).days, DAMAGE_REPORT_DAYS)
+
+
+class PrivacyTests(unittest.TestCase):
+    """Fictional data only: no contact details or links anywhere in the content."""
+
+    PATTERNS = {
+        "email address": re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"),
+        "phone number": re.compile(r"(?<!\d)(?:\+?\d{1,3}[ -])?0\d{1,4}-\d{1,4}-\d{3,4}(?!\d)"),
+        "postal code": re.compile(r"〒|(?<![\w-])\d{3}-\d{4}(?![\w-])"),
+        "web link": re.compile(r"https?://|www\."),
+    }
+
+    def content_files(self):
+        roots = [ROOT / "data", ROOT / "tests" / "evaluation"]
+        return [p for r in roots if r.exists() for p in sorted(r.rglob("*")) if p.is_file()]
+
+    def test_no_contact_details_or_links(self):
+        files = self.content_files()
+        self.assertTrue(files)
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            for label, pattern in self.PATTERNS.items():
+                match = pattern.search(text)
+                self.assertIsNone(match, f"{label} in {path.relative_to(ROOT)}: {match and match.group(0)}")
+
+
+if __name__ == "__main__":
+    unittest.main()
