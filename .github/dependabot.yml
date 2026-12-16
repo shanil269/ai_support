@@ -1,7 +1,9 @@
 version: 2
 # Weekly version updates: minor and patch only, grouped into one PR per ecosystem.
 # Major upgrades are done by hand on their own branch with the full E2E and CSP checks.
-# Security updates still arrive through Dependabot alerts, including majors.
+# Dependabot alerts still list every vulnerability. A fix that needs a new major
+# version may not get an automatic PR (ignore rules can apply to security updates),
+# so check the alerts and do those upgrades by hand.
 updates:
   - package-ecosystem: npm
     directory: /apps/web
