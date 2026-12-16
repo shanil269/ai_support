@@ -85,7 +85,9 @@
     "ticket_cancel": "Cancel",
     "ticket_id_label": "Demo ticket ID",
     "about_heading": "About this project",
-    "about_body": "A portfolio demo of a customer support assistant. Sample mode plays prepared answers in your browser and sends nothing to a server. Live AI, for invited visitors, searches the shop's policies and answers with sources."
+    "about_body": "A portfolio demo of a customer support assistant. Sample mode plays prepared answers in your browser and sends nothing to a server. Live AI, for invited visitors, searches the shop's policies and answers with sources.",
+    "error_ticket_limit": "This live session has reached its limit of 3 demo tickets. Start over to create more.",
+    "error_unavailable": "Live AI is not available right now. Please try again later, or use sample mode."
   },
   "ja": {
     "app_name": "Support Desk AI",
@@ -171,6 +173,8 @@
     "ticket_cancel": "キャンセル",
     "ticket_id_label": "デモ用チケット番号",
     "about_heading": "このプロジェクトについて",
-    "about_body": "カスタマーサポート用アシスタントのポートフォリオ用デモです。サンプルモードでは、事前に用意した回答をブラウザ内で再生し、サーバーには何も送信しません。招待された方向けのライブAIは、お店の方針を検索し、根拠を示して回答します。"
+    "about_body": "カスタマーサポート用アシスタントのポートフォリオ用デモです。サンプルモードでは、事前に用意した回答をブラウザ内で再生し、サーバーには何も送信しません。招待された方向けのライブAIは、お店の方針を検索し、根拠を示して回答します。",
+    "error_ticket_limit": "このライブセッションで作成できるデモ用チケットは3件までです。さらに作成するには、最初からやり直してください。",
+    "error_unavailable": "現在、ライブAIをご利用いただけません。時間をおいてもう一度お試しいただくか、サンプルモードをご利用ください。"
   }
 }
