@@ -11,6 +11,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 MAX_MESSAGE_CHARS = 800
 MAX_HISTORY_TURNS = 8
+MAX_HISTORY_TEXT = 1600
+MAX_BODY_BYTES = 32 * 1024
+MAX_TICKETS_PER_SESSION = 3
 
 Language = Literal["en", "ja"]
 
@@ -45,6 +48,8 @@ class ErrorCode(StrEnum):
     LIMIT_GLOBAL_DAILY = "limit_global_daily"
     LIMIT_MONTHLY_TURNS = "limit_monthly_turns"
     LIMIT_MONTHLY_BUDGET = "limit_monthly_budget"
+    TICKET_LIMIT = "ticket_limit"
+    UNAVAILABLE = "unavailable"
 
 
 class ErrorResponse(Strict):
@@ -69,7 +74,7 @@ class SessionCreateResponse(Strict):
 
 class HistoryMessage(Strict):
     role: Literal["user", "assistant"]
-    text: str = Field(min_length=1, max_length=4000)
+    text: str = Field(min_length=1, max_length=MAX_HISTORY_TEXT)
     turn: int = Field(ge=0)
     signature: str | None = Field(
         default=None, description="Server HMAC; required on assistant messages."
@@ -104,6 +109,7 @@ class ChatResponse(Strict):
 
 
 class OrderLookupRequest(Strict):
+    language: Language
     order_id: str = Field(pattern=r"^YZ-\d{5}$")
     verification_code: str = Field(pattern=r"^\d{4}$")
 

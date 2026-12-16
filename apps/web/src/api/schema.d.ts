@@ -164,7 +164,7 @@ export interface components {
          * @description Stable error codes. Each maps to a copy key in data/ui/copy.json.
          * @enum {string}
          */
-        ErrorCode: "invalid_request" | "input_empty" | "input_too_long" | "unsupported" | "no_source" | "order_not_found" | "invite_invalid" | "invite_expired" | "invite_revoked" | "invite_attempts" | "session_ended" | "live_disabled" | "timeout" | "provider_failure" | "malformed_response" | "rate_limit" | "ticket_conflict" | "stale_confirmation" | "limit_session_turns" | "limit_invite_daily" | "limit_global_daily" | "limit_monthly_turns" | "limit_monthly_budget";
+        ErrorCode: "invalid_request" | "input_empty" | "input_too_long" | "unsupported" | "no_source" | "order_not_found" | "invite_invalid" | "invite_expired" | "invite_revoked" | "invite_attempts" | "session_ended" | "live_disabled" | "timeout" | "provider_failure" | "malformed_response" | "rate_limit" | "ticket_conflict" | "stale_confirmation" | "limit_session_turns" | "limit_invite_daily" | "limit_global_daily" | "limit_monthly_turns" | "limit_monthly_budget" | "ticket_limit" | "unavailable";
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorCode"];
@@ -175,11 +175,6 @@ export interface components {
             message: string;
             /** Request Id */
             request_id: string;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
         };
         /** HealthResponse */
         HealthResponse: {
@@ -221,6 +216,11 @@ export interface components {
         };
         /** OrderLookupRequest */
         OrderLookupRequest: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "ja";
             /** Order Id */
             order_id: string;
             /** Verification Code */
@@ -333,19 +333,6 @@ export interface components {
             /** Event */
             event: string;
         };
-        /** ValidationError */
-        ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-        };
     };
     responses: never;
     parameters: never;
@@ -358,7 +345,9 @@ export interface operations {
     chat_chat_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -431,15 +420,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
             /** @description Too Many Requests */
             429: {
                 headers: {
@@ -483,7 +463,9 @@ export interface operations {
     lookup_order_orders_lookup_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -554,15 +536,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Too Many Requests */
@@ -661,15 +634,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
             /** @description Too Many Requests */
             429: {
                 headers: {
@@ -693,7 +657,9 @@ export interface operations {
     end_session_sessions_current_delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -783,7 +749,9 @@ export interface operations {
     confirm_ticket_tickets_confirm_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -856,15 +824,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
             /** @description Too Many Requests */
             429: {
                 headers: {
@@ -888,7 +847,9 @@ export interface operations {
     preview_ticket_tickets_preview_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -959,15 +920,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Too Many Requests */
