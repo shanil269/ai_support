@@ -1,13 +1,32 @@
 version: 2
+# Weekly version updates: minor and patch only, grouped into one PR per ecosystem.
+# Major upgrades are done by hand on their own branch with the full E2E and CSP checks.
+# Security updates still arrive through Dependabot alerts, including majors.
 updates:
   - package-ecosystem: npm
     directory: /apps/web
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      web-minor-and-patch:
+        update-types: [minor, patch]
   - package-ecosystem: uv
     directory: /apps/api
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      api-minor-and-patch:
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
