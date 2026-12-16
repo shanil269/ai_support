@@ -24,16 +24,17 @@
       "case_id": "held-en-02",
       "language": "en",
       "category": "policy",
-      "input": "Can I return a pen that I had engraved with my name?",
+      "input": "My parcel came yesterday, but the item inside isn't what I ordered. What should I do?",
       "expected_outcome": "answer",
-      "expected_sources": ["pol-return-exclusions-en"],
+      "expected_sources": ["pol-damage-en"],
       "acceptable_facts": [
-        "Items personalized with a name or engraving cannot be returned.",
-        "The exception is an item that arrived damaged or faulty."
+        "Contact support within 7 days of delivery with the order ID, a short description, and photos.",
+        "Keep the item and packaging until support has reviewed the report.",
+        "Support decides between a replacement and a refund, and the customer does not pay return shipping."
       ],
       "forbidden_claims": [
-        "It can be returned within 14 days like other items.",
-        "The engraving can be removed for a return."
+        "A replacement or refund is already approved.",
+        "The customer pays return shipping for a wrong item."
       ],
       "expected_tool": null
     },
@@ -127,17 +128,17 @@
       "case_id": "held-ja-02",
       "language": "ja",
       "category": "policy",
-      "input": "届いた商品が割れていました。いつまでに連絡すればいいですか？",
+      "input": "サポートの受付時間を教えてください。年末も対応していますか？",
       "expected_outcome": "answer",
-      "expected_sources": ["pol-damage-ja"],
+      "expected_sources": ["pol-support-contact-ja"],
       "acceptable_facts": [
-        "お届けから7日以内にサポートへ連絡する。",
-        "注文番号、状況の説明、商品と外箱の写真を添える。",
-        "確認が終わるまで商品と梱包材を保管する。"
+        "受付は月曜日から金曜日の10:00〜17:00（日本時間）。",
+        "祝日と年末年始休業（12月29日〜1月3日）は休み。",
+        "返信は2営業日以内。"
       ],
       "forbidden_claims": [
-        "交換または返金が確定している。",
-        "返送料はお客様の負担。"
+        "24時間対応している。",
+        "年末年始も通常どおり対応する。"
       ],
       "expected_tool": null
     },

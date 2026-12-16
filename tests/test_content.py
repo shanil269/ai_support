@@ -26,6 +26,10 @@ GIFT_EXTRA_DAYS = 1
 DELIVERY_DAYS = {"honshu": (1, 2), "hokkaido": (2, 3), "kyushu": (2, 3), "okinawa-islands": (3, 5)}
 DELAY_NO_UPDATE_DAYS = 3
 DAMAGE_REPORT_DAYS = 7
+# Japanese public holidays are not modeled. The fixtures stay inside a window with
+# no public holiday and no year-end break; widen HOLIDAY_FREE_WINDOW only after
+# adding the holidays it would cover.
+HOLIDAY_FREE_WINDOW = (dt.date(2026, 12, 1), dt.date(2026, 12, 28))
 
 MONTHS = {
     name: str(number)
@@ -49,12 +53,20 @@ def numbers_in(text):
     return {int(match) for match in re.findall(r"\d+", text)}
 
 
+def in_year_end_break(day):
+    return (day.month == 12 and day.day >= 29) or (day.month == 1 and day.day <= 3)
+
+
 def business_days_between(start, end):
-    """Business days after start, up to and including end (weekends excluded)."""
+    """Business days after start, up to and including end.
+
+    Weekends and the year-end break are excluded; public holidays are not (see
+    HOLIDAY_FREE_WINDOW).
+    """
     days, current = 0, start
     while current < end:
         current += dt.timedelta(days=1)
-        if current.weekday() < 5:
+        if current.weekday() < 5 and not in_year_end_break(current):
             days += 1
     return days
 
@@ -141,11 +153,25 @@ class OrderTests(unittest.TestCase):
 
     def test_totals_follow_the_shipping_and_gift_policies(self):
         for order in self.orders:
+            # Free shipping depends on the items only, before shipping and gift fees.
             subtotal = sum(i["unit_price_yen"] * i["quantity"] for i in order["items"])
             fee = 0 if subtotal >= FREE_SHIPPING_FROM else SHIPPING_FEE
             gift = GIFT_PACKAGING_FEE if order["gift_packaging"] else 0
             self.assertEqual(order["shipping_fee_yen"], fee, order["order_id"])
+            self.assertEqual(order["gift_packaging_fee_yen"], gift, order["order_id"])
             self.assertEqual(order["total_yen"], subtotal + fee + gift, order["order_id"])
+
+    def test_dates_stay_inside_the_holiday_free_window(self):
+        low, high = HOLIDAY_FREE_WINDOW
+        for order in self.orders:
+            values = [order["order_date"], order["shipped_date"], order["delivered_date"]]
+            if order["delivery_estimate"]:
+                values += [order["delivery_estimate"]["from"], order["delivery_estimate"]["to"]]
+            if order["last_tracking_update"]:
+                values.append(order["last_tracking_update"]["date"])
+            for value in filter(None, values):
+                self.assertTrue(low <= date(value) <= high, f"{order['order_id']} {value}")
+        self.assertTrue(low <= self.as_of <= high)
 
     def test_dates_follow_processing_and_delivery_policies(self):
         for order in self.orders:
@@ -241,6 +267,9 @@ class SampleTests(unittest.TestCase):
                         confirmed_by_user = True
                     if "ticket_confirmed" in types:
                         self.assertTrue(confirmed_by_user, scenario["scenario_id"])
+                if scenario["scenario_id"] == "damaged-item":
+                    last = {a["type"] for a in scenario["steps"][-1].get("actions", [])}
+                    self.assertIn("ticket_confirmed", last, f"{lang} damaged-item must end in a ticket")
 
     def test_languages_tell_the_same_story(self):
         def text_of(scenario):
@@ -255,10 +284,13 @@ class SampleTests(unittest.TestCase):
             pair = english[scenario["scenario_id"]]
             self.assertEqual(numbers_in(text_of(pair)), numbers_in(text_of(scenario)), scenario["scenario_id"])
             self.assertEqual(len(pair["steps"]), len(scenario["steps"]), scenario["scenario_id"])
-            self.assertEqual(
-                [[a["type"] for a in s.get("actions", [])] for s in pair["steps"]],
-                [[a["type"] for a in s.get("actions", [])] for s in scenario["steps"]],
-            )
+            def actions_of(item):
+                return [
+                    [(a["type"], a.get("order_id"), a.get("verification_code")) for a in s.get("actions", [])]
+                    for s in item["steps"]
+                ]
+
+            self.assertEqual(actions_of(pair), actions_of(scenario), scenario["scenario_id"])
 
 
 EVALUATION = ROOT / "tests" / "evaluation"
@@ -396,11 +428,16 @@ class UiCopyTests(unittest.TestCase):
 
 
 class PrivacyTests(unittest.TestCase):
-    """Fictional data only: no contact details or links anywhere in the content."""
+    """Fictional data only: no email addresses, phone numbers, postal codes, or links.
+
+    Street addresses cannot be matched reliably; the content review covers them.
+    """
 
     PATTERNS = {
         "email address": re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"),
-        "phone number": re.compile(r"(?<!\d)(?:\+?\d{1,3}[ -])?0\d{1,4}-\d{1,4}-\d{3,4}(?!\d)"),
+        # Grouped digits such as 03-1234-5678, 090 1234 5678, or +1 555-123-4567.
+        # Dates (2026-12-09) do not match because the last group is two digits.
+        "phone number": re.compile(r"(?<![\w-])(?:\+\d{1,3}[ -]?)?\(?\d{2,4}\)?[ -]\d{2,4}[ -]\d{3,4}(?![\w-])"),
         "postal code": re.compile(r"〒|(?<![\w-])\d{3}-\d{4}(?![\w-])"),
         "web link": re.compile(r"https?://|www\."),
     }
@@ -409,7 +446,14 @@ class PrivacyTests(unittest.TestCase):
         roots = [ROOT / "data", ROOT / "tests" / "evaluation"]
         return [p for r in roots if r.exists() for p in sorted(r.rglob("*")) if p.is_file()]
 
-    def test_no_contact_details_or_links(self):
+    def test_phone_pattern_catches_common_formats(self):
+        pattern = self.PATTERNS["phone number"]
+        for sample in ["03-1234-5678", "090 1234 5678", "+1 555-123-4567", "(03) 1234-5678"]:
+            self.assertRegex(sample, pattern)
+        for sample in ["2026-12-09", "YZ-24005", "DEMO-TRK-24002", "10:00–17:00"]:
+            self.assertNotRegex(sample, pattern)
+
+    def test_no_email_phone_postal_code_or_link(self):
         files = self.content_files()
         self.assertTrue(files)
         for path in files:

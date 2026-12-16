@@ -34,6 +34,7 @@
         { "sku": "NB-A5-DOT", "name": { "en": "A5 dot-grid notebook", "ja": "A5 ドット方眼ノート" }, "quantity": 2, "unit_price_yen": 900 }
       ],
       "gift_packaging": false,
+      "gift_packaging_fee_yen": 0,
       "shipping_fee_yen": 500,
       "total_yen": 4100,
       "demo_scenario": "cancel-or-change-while-preparing"
@@ -53,6 +54,7 @@
         { "sku": "FP-TSUBAME", "name": { "en": "Tsubame fountain pen, fine nib", "ja": "万年筆「燕」細字" }, "quantity": 1, "unit_price_yen": 6500 }
       ],
       "gift_packaging": false,
+      "gift_packaging_fee_yen": 0,
       "shipping_fee_yen": 0,
       "total_yen": 6500,
       "demo_scenario": "order-status"
@@ -73,6 +75,7 @@
         { "sku": "PC-BRASS", "name": { "en": "Brass mechanical pencil", "ja": "真鍮シャープペンシル" }, "quantity": 1, "unit_price_yen": 2400 }
       ],
       "gift_packaging": false,
+      "gift_packaging_fee_yen": 0,
       "shipping_fee_yen": 500,
       "total_yen": 5300,
       "demo_scenario": "delivered"
@@ -93,6 +96,7 @@
         { "sku": "INK-50-YUKI", "name": { "en": "Fountain pen ink, 50 ml, Yuki Grey", "ja": "万年筆インク 50ml 雪グレー" }, "quantity": 1, "unit_price_yen": 1800 }
       ],
       "gift_packaging": true,
+      "gift_packaging_fee_yen": 300,
       "shipping_fee_yen": 500,
       "total_yen": 4100,
       "demo_scenario": "delayed"
@@ -113,6 +117,7 @@
         { "sku": "INK-20-SAMPLER", "name": { "en": "Ink sampler, 20 ml", "ja": "インクお試しサイズ 20ml" }, "quantity": 1, "unit_price_yen": 1000 }
       ],
       "gift_packaging": false,
+      "gift_packaging_fee_yen": 0,
       "shipping_fee_yen": 500,
       "total_yen": 4700,
       "demo_scenario": "damaged-item"

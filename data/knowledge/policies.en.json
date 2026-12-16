@@ -4,7 +4,7 @@
     "topic_id": "shipping-areas",
     "language": "en",
     "title": "Where we ship and shipping fees",
-    "body": "Yuzuha Stationery ships only to addresses in Japan, including Okinawa and remote islands. We do not ship outside Japan or to PO boxes. Shipping costs ¥500 per order and is free when the order total is ¥5,000 or more.",
+    "body": "Yuzuha Stationery ships only to addresses in Japan, including Okinawa and remote islands. We do not ship outside Japan or to PO boxes. Shipping costs ¥500 per order and is free when the items in the order come to ¥5,000 or more, before shipping and gift packaging.",
     "version": 1,
     "source_view": "/sources/en/shipping-areas"
   },
@@ -48,8 +48,8 @@
     "source_id": "pol-damage-en",
     "topic_id": "damage",
     "language": "en",
-    "title": "Items that arrive damaged",
-    "body": "If an item arrives damaged, contact support within 7 days of delivery. Include your order ID, a short description, and photos of the item and the outer box. Keep the item and all packaging until support has reviewed your report. After the review, support decides whether to send a replacement or give a refund; this usually takes up to 3 business days. You never pay return shipping for a damaged item.",
+    "title": "Damaged, faulty, or wrong items",
+    "body": "If an item arrives damaged or faulty, or you receive an item you did not order, contact support within 7 days of delivery. Include your order ID, a short description, and photos of the item and the outer box. Keep the item and all packaging until support has reviewed your report. After the review, support decides whether to send a replacement or give a refund; this usually takes up to 3 business days. You never pay return shipping for a damaged, faulty, or wrong item.",
     "version": 1,
     "source_view": "/sources/en/damage"
   },
@@ -58,7 +58,7 @@
     "topic_id": "returns",
     "language": "en",
     "title": "Returns",
-    "body": "You can return unused items within 14 days of delivery. Contact support first to get a return number; we cannot accept parcels without one. The customer pays return shipping, except for items that are damaged, faulty, or not what you ordered. We refund the original payment method within 7 business days after the returned item arrives and passes inspection.",
+    "body": "You can return unused items within 14 days of delivery. Contact support first to get a return number; we cannot accept parcels without one. The customer pays return shipping. Damaged, faulty, or wrong items follow the policy on damaged, faulty, or wrong items instead. We refund the original payment method within 7 business days after the returned item arrives and passes inspection.",
     "version": 1,
     "source_view": "/sources/en/returns"
   },
@@ -67,7 +67,7 @@
     "topic_id": "return-exclusions",
     "language": "en",
     "title": "Items that cannot be returned",
-    "body": "Unless they arrived damaged or faulty, these items cannot be returned: opened ink bottles and refill cartridges, items personalized with a name or engraving, gift cards, and sale items marked \"final sale\". For damaged or faulty items, see the policy on items that arrive damaged.",
+    "body": "Unless they arrived damaged or faulty, these items cannot be returned: opened ink bottles and refill cartridges, items personalized with a name or engraving, gift cards, and sale items marked \"final sale\". For damaged or faulty items, see the policy on damaged, faulty, or wrong items.",
     "version": 1,
     "source_view": "/sources/en/return-exclusions"
   },
@@ -103,7 +103,7 @@
     "topic_id": "support-contact",
     "language": "en",
     "title": "Contacting support",
-    "body": "To contact support, use the contact form on our website and include your order ID if you have one. Support is open Monday to Friday, 10:00–17:00 Japan time, except public holidays, and replies within 2 business days. The assistant on this site can also prepare a support request; review it before you send it.",
+    "body": "To contact support, use the contact form on our website and include your order ID if you have one. Support is open Monday to Friday, 10:00–17:00 Japan time, except public holidays and the year-end break from December 29 to January 3, and replies within 2 business days. The assistant on this site can also prepare a support request; review it before you send it.",
     "version": 1,
     "source_view": "/sources/en/support-contact"
   }
