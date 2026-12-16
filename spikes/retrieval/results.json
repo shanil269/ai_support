@@ -1,0 +1,1353 @@
+{
+ "model": "intfloat/multilingual-e5-small",
+ "languages": {
+  "en": {
+   "summary": {
+    "development/lexical": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "development/semantic": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "development/hybrid": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "development/hybrid_w0.3": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "paraphrase/lexical": {
+     "n": 12,
+     "hit1": 1,
+     "hit3": 5
+    },
+    "paraphrase/semantic": {
+     "n": 12,
+     "hit1": 4,
+     "hit3": 11
+    },
+    "paraphrase/hybrid": {
+     "n": 12,
+     "hit1": 3,
+     "hit3": 9
+    },
+    "paraphrase/hybrid_w0.3": {
+     "n": 12,
+     "hit1": 3,
+     "hit3": 11
+    }
+   },
+   "rows": [
+    {
+     "id": "dev-en-01",
+     "set": "development",
+     "lexical": {
+      "top3": [
+       "pol-delivery-estimates-en",
+       "pol-tracking-en",
+       "pol-processing-time-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-delivery-estimates-en",
+       "pol-processing-time-en",
+       "pol-delays-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-delivery-estimates-en",
+       "pol-processing-time-en",
+       "pol-tracking-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-delivery-estimates-en",
+       "pol-processing-time-en",
+       "pol-tracking-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.914
+    },
+    {
+     "id": "dev-en-02",
+     "set": "development",
+     "lexical": {
+      "top3": [
+       "pol-shipping-areas-en",
+       "pol-damage-en",
+       "pol-delays-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-shipping-areas-en",
+       "pol-gift-packaging-en",
+       "pol-processing-time-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-shipping-areas-en",
+       "pol-delays-en",
+       "pol-processing-time-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-shipping-areas-en",
+       "pol-processing-time-en",
+       "pol-delays-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.862
+    },
+    {
+     "id": "dev-en-03",
+     "set": "development",
+     "lexical": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-returns-en",
+       "pol-damage-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-damage-en",
+       "pol-return-exclusions-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-damage-en",
+       "pol-returns-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-damage-en",
+       "pol-return-exclusions-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.882
+    },
+    {
+     "id": "para-en-shipping-areas",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-shipping-areas-en",
+       "pol-processing-time-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-delivery-estimates-en",
+       "pol-shipping-areas-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-shipping-areas-en",
+       "pol-delivery-estimates-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-delivery-estimates-en",
+       "pol-shipping-areas-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.842
+    },
+    {
+     "id": "para-en-processing-time",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-damage-en",
+       "pol-support-contact-en",
+       "pol-cancellation-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-damage-en",
+       "pol-returns-en",
+       "pol-processing-time-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-damage-en",
+       "pol-processing-time-en",
+       "pol-support-contact-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-damage-en",
+       "pol-processing-time-en",
+       "pol-returns-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.866
+    },
+    {
+     "id": "para-en-delivery-estimates",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-delays-en",
+       "pol-cancellation-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-delivery-estimates-en",
+       "pol-processing-time-en",
+       "pol-delays-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-delays-en",
+       "pol-processing-time-en",
+       "pol-delivery-estimates-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-delivery-estimates-en",
+       "pol-processing-time-en",
+       "pol-delays-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.85
+    },
+    {
+     "id": "para-en-tracking",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-shipping-areas-en",
+       "pol-returns-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-delays-en",
+       "pol-address-correction-en",
+       "pol-tracking-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-delays-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-delays-en",
+       "pol-tracking-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.819
+    },
+    {
+     "id": "para-en-delays",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-damage-en",
+       "pol-gift-packaging-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-delays-en",
+       "pol-damage-en",
+       "pol-returns-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-damage-en",
+       "pol-tracking-en",
+       "pol-delays-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-damage-en",
+       "pol-delays-en",
+       "pol-tracking-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.838
+    },
+    {
+     "id": "para-en-damage",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-address-correction-en",
+       "pol-damage-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-damage-en",
+       "pol-cancellation-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-damage-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-damage-en",
+       "pol-cancellation-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.802
+    },
+    {
+     "id": "para-en-returns",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-delays-en",
+       "pol-support-contact-en",
+       "pol-damage-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-returns-en",
+       "pol-damage-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-delays-en",
+       "pol-damage-en",
+       "pol-support-contact-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-damage-en",
+       "pol-returns-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.843
+    },
+    {
+     "id": "para-en-return-exclusions",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-gift-packaging-en",
+       "pol-shipping-areas-en",
+       "pol-processing-time-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-returns-en",
+       "pol-gift-packaging-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-gift-packaging-en",
+       "pol-return-exclusions-en",
+       "pol-shipping-areas-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-gift-packaging-en",
+       "pol-returns-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.854
+    },
+    {
+     "id": "para-en-cancellation",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-cancellation-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-cancellation-en",
+       "pol-damage-en",
+       "pol-tracking-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-cancellation-en",
+       "pol-tracking-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-cancellation-en",
+       "pol-tracking-en",
+       "pol-damage-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.856
+    },
+    {
+     "id": "para-en-address-correction",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-cancellation-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-damage-en",
+       "pol-returns-en",
+       "pol-support-contact-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "hybrid": {
+      "top3": [
+       "pol-address-correction-en",
+       "pol-tracking-en",
+       "pol-damage-en"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-damage-en",
+       "pol-address-correction-en",
+       "pol-returns-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.795
+    },
+    {
+     "id": "para-en-gift-packaging",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-shipping-areas-en",
+       "pol-processing-time-en",
+       "pol-delivery-estimates-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-cancellation-en",
+       "pol-gift-packaging-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-processing-time-en",
+       "pol-return-exclusions-en",
+       "pol-damage-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-return-exclusions-en",
+       "pol-cancellation-en",
+       "pol-damage-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "best_cosine": 0.815
+    },
+    {
+     "id": "para-en-support-contact",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-cancellation-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-support-contact-en",
+       "pol-processing-time-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-cancellation-en",
+       "pol-address-correction-en"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-tracking-en",
+       "pol-cancellation-en",
+       "pol-support-contact-en"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.849
+    }
+   ],
+   "unsupported": [
+    {
+     "query": "Do you sell watercolour paints?",
+     "best_cosine": 0.773,
+     "best": "pol-shipping-areas-en"
+    },
+    {
+     "query": "Can I pay with cryptocurrency?",
+     "best_cosine": 0.786,
+     "best": "pol-gift-packaging-en"
+    }
+   ],
+   "answerable_min_cosine": 0.795
+  },
+  "ja": {
+   "summary": {
+    "development/lexical": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "development/semantic": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "development/hybrid": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "development/hybrid_w0.3": {
+     "n": 3,
+     "hit1": 3,
+     "hit3": 3
+    },
+    "paraphrase/lexical": {
+     "n": 12,
+     "hit1": 4,
+     "hit3": 5
+    },
+    "paraphrase/semantic": {
+     "n": 12,
+     "hit1": 9,
+     "hit3": 12
+    },
+    "paraphrase/hybrid": {
+     "n": 12,
+     "hit1": 5,
+     "hit3": 9
+    },
+    "paraphrase/hybrid_w0.3": {
+     "n": 12,
+     "hit1": 8,
+     "hit3": 11
+    }
+   },
+   "rows": [
+    {
+     "id": "dev-ja-01",
+     "set": "development",
+     "lexical": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-return-exclusions-ja",
+       "pol-shipping-areas-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-processing-time-ja",
+       "pol-return-exclusions-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-return-exclusions-ja",
+       "pol-processing-time-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-processing-time-ja",
+       "pol-return-exclusions-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.911
+    },
+    {
+     "id": "dev-ja-02",
+     "set": "development",
+     "lexical": {
+      "top3": [
+       "pol-cancellation-ja",
+       "pol-tracking-ja",
+       "pol-processing-time-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-cancellation-ja",
+       "pol-delays-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-cancellation-ja",
+       "pol-tracking-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-cancellation-ja",
+       "pol-damage-ja",
+       "pol-delays-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.887
+    },
+    {
+     "id": "dev-ja-03",
+     "set": "development",
+     "lexical": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-shipping-areas-ja",
+       "pol-cancellation-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-damage-ja",
+       "pol-return-exclusions-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-damage-ja",
+       "pol-cancellation-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-damage-ja",
+       "pol-return-exclusions-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.88
+    },
+    {
+     "id": "para-ja-shipping-areas",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-shipping-areas-ja",
+       "pol-address-correction-ja",
+       "pol-delays-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-address-correction-ja",
+       "pol-shipping-areas-ja",
+       "pol-support-contact-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-shipping-areas-ja",
+       "pol-address-correction-ja",
+       "pol-delays-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-address-correction-ja",
+       "pol-shipping-areas-ja",
+       "pol-support-contact-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.823
+    },
+    {
+     "id": "para-ja-processing-time",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-cancellation-ja",
+       "pol-gift-packaging-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-processing-time-ja",
+       "pol-tracking-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-processing-time-ja",
+       "pol-tracking-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-processing-time-ja",
+       "pol-returns-ja",
+       "pol-tracking-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.882
+    },
+    {
+     "id": "para-ja-delivery-estimates",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-processing-time-ja",
+       "pol-gift-packaging-ja",
+       "pol-delays-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-delivery-estimates-ja",
+       "pol-processing-time-ja",
+       "pol-delays-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-processing-time-ja",
+       "pol-delivery-estimates-ja",
+       "pol-delays-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-processing-time-ja",
+       "pol-delivery-estimates-ja",
+       "pol-delays-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.84
+    },
+    {
+     "id": "para-ja-tracking",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-damage-ja",
+       "pol-address-correction-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-tracking-ja",
+       "pol-delays-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-damage-ja",
+       "pol-address-correction-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-tracking-ja",
+       "pol-damage-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.806
+    },
+    {
+     "id": "para-ja-delays",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-delays-ja",
+       "pol-shipping-areas-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-delays-ja",
+       "pol-processing-time-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-delays-ja",
+       "pol-returns-ja",
+       "pol-delivery-estimates-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-delays-ja",
+       "pol-returns-ja",
+       "pol-processing-time-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.885
+    },
+    {
+     "id": "para-ja-damage",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-shipping-areas-ja",
+       "pol-returns-ja",
+       "pol-return-exclusions-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-damage-ja",
+       "pol-return-exclusions-ja",
+       "pol-support-contact-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-shipping-areas-ja",
+       "pol-damage-ja",
+       "pol-return-exclusions-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-damage-ja",
+       "pol-return-exclusions-ja",
+       "pol-shipping-areas-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.845
+    },
+    {
+     "id": "para-ja-returns",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-shipping-areas-ja",
+       "pol-address-correction-ja",
+       "pol-return-exclusions-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-returns-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-returns-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-returns-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "best_cosine": 0.846
+    },
+    {
+     "id": "para-ja-return-exclusions",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-gift-packaging-ja",
+       "pol-cancellation-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-gift-packaging-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-gift-packaging-ja",
+       "pol-cancellation-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-gift-packaging-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.858
+    },
+    {
+     "id": "para-ja-cancellation",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-support-contact-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-support-contact-ja",
+       "pol-damage-ja",
+       "pol-cancellation-ja"
+      ],
+      "hit1": false,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-support-contact-ja",
+       "pol-damage-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-support-contact-ja",
+       "pol-damage-ja",
+       "pol-tracking-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "best_cosine": 0.869
+    },
+    {
+     "id": "para-ja-address-correction",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-address-correction-ja",
+       "pol-return-exclusions-ja",
+       "pol-shipping-areas-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-address-correction-ja",
+       "pol-support-contact-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-address-correction-ja",
+       "pol-shipping-areas-ja",
+       "pol-damage-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-address-correction-ja",
+       "pol-damage-ja",
+       "pol-shipping-areas-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.87
+    },
+    {
+     "id": "para-ja-gift-packaging",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-delays-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "semantic": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-processing-time-ja",
+       "pol-support-contact-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-support-contact-ja",
+       "pol-processing-time-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-gift-packaging-ja",
+       "pol-processing-time-ja",
+       "pol-support-contact-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.863
+    },
+    {
+     "id": "para-ja-support-contact",
+     "set": "paraphrase",
+     "lexical": {
+      "top3": [
+       "pol-return-exclusions-ja",
+       "pol-shipping-areas-ja",
+       "pol-returns-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "semantic": {
+      "top3": [
+       "pol-support-contact-ja",
+       "pol-processing-time-ja",
+       "pol-tracking-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "hybrid": {
+      "top3": [
+       "pol-returns-ja",
+       "pol-tracking-ja",
+       "pol-processing-time-ja"
+      ],
+      "hit1": false,
+      "hit3": false
+     },
+     "hybrid_w0.3": {
+      "top3": [
+       "pol-support-contact-ja",
+       "pol-processing-time-ja",
+       "pol-tracking-ja"
+      ],
+      "hit1": true,
+      "hit3": true
+     },
+     "best_cosine": 0.863
+    }
+   ],
+   "unsupported": [
+    {
+     "query": "水彩絵の具は売っていますか？",
+     "best_cosine": 0.798,
+     "best": "pol-shipping-areas-ja"
+    },
+    {
+     "query": "暗号資産で支払えますか？",
+     "best_cosine": 0.801,
+     "best": "pol-cancellation-ja"
+    }
+   ],
+   "answerable_min_cosine": 0.806
+  }
+ }
+}
