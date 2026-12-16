@@ -1,0 +1,110 @@
+[
+  {
+    "source_id": "pol-shipping-areas-ja",
+    "topic_id": "shipping-areas",
+    "language": "ja",
+    "title": "配送地域と送料",
+    "body": "ゆずは文具店は、沖縄・離島を含む日本国内の住所にのみ発送します。海外への発送と、私書箱宛ての発送は行っていません。送料はご注文ごとに500円で、商品代金の合計（送料・ギフト包装料を除く）が5,000円以上の場合は無料です。",
+    "version": 1,
+    "source_view": "/sources/ja/shipping-areas"
+  },
+  {
+    "source_id": "pol-processing-time-ja",
+    "topic_id": "processing-time",
+    "language": "ja",
+    "title": "ご注文から発送まで",
+    "body": "ご入金の確認後、2営業日以内に商品を準備して発送します。営業日は月曜日から金曜日で、日本の祝日と年末年始休業（12月29日〜1月3日）を除きます。ギフト包装付きのご注文は、さらに1営業日かかる場合があります。",
+    "version": 1,
+    "source_view": "/sources/ja/processing-time"
+  },
+  {
+    "source_id": "pol-delivery-estimates-ja",
+    "topic_id": "delivery-estimates",
+    "language": "ja",
+    "title": "お届け日数の目安",
+    "body": "発送後のお届け日数の目安は、本州が1〜2日、北海道・四国・九州が2〜3日、沖縄・離島が3〜5日です。これは目安であり、保証ではありません。特定の日付にお届けすることはお約束できません。",
+    "version": 1,
+    "source_view": "/sources/ja/delivery-estimates"
+  },
+  {
+    "source_id": "pol-tracking-ja",
+    "topic_id": "tracking",
+    "language": "ja",
+    "title": "配送状況の確認",
+    "body": "ご注文の商品を発送すると、追跡番号をメールでお知らせします。配送業者のウェブサイトに追跡情報が表示されるまで、最大24時間かかることがあります。このサイトでも、注文番号と確認コードで注文状況を確認できます。",
+    "version": 1,
+    "source_view": "/sources/ja/tracking"
+  },
+  {
+    "source_id": "pol-delays-ja",
+    "topic_id": "delays",
+    "language": "ja",
+    "title": "配送の遅れ",
+    "body": "天候、配送業者の混雑、祝日などにより、お届けが遅れることがあります。追跡情報が3営業日以上更新されない場合や、発送から7日を過ぎても届かない場合は、注文番号を添えてサポートにご連絡ください。サポートが配送業者に調査を依頼します。配送の遅れだけでは返金の対象にはならず、対応はサポートが個別に判断します。",
+    "version": 1,
+    "source_view": "/sources/ja/delays"
+  },
+  {
+    "source_id": "pol-damage-ja",
+    "topic_id": "damage",
+    "language": "ja",
+    "title": "破損品・不良品・ご注文と異なる商品が届いた場合",
+    "body": "商品が破損していた場合、不良があった場合、またはご注文と異なる商品が届いた場合は、お届けから7日以内にサポートへご連絡ください。注文番号、状況の簡単な説明、商品と外箱の写真を添えてください。サポートが確認を終えるまで、商品と梱包材はすべて保管してください。確認後、交換品の発送と返金のどちらで対応するかをサポートが判断します。判断は通常3営業日以内に行います。破損品、不良品、ご注文と異なる商品の返送料を、お客様にご負担いただくことはありません。",
+    "version": 1,
+    "source_view": "/sources/ja/damage"
+  },
+  {
+    "source_id": "pol-returns-ja",
+    "topic_id": "returns",
+    "language": "ja",
+    "title": "返品",
+    "body": "未使用の商品は、お届けから14日以内であれば返品できます。返品の前にサポートへご連絡いただき、返品番号を受け取ってください。返品番号のない荷物はお受けできません。返品の送料はお客様のご負担です。破損品、不良品、ご注文と異なる商品は、返品ではなく「破損品・不良品・ご注文と異なる商品が届いた場合」の方針に沿って対応します。返金は、返品された商品が到着して検品が済んでから7営業日以内に、お支払い時と同じ方法で行います。",
+    "version": 1,
+    "source_view": "/sources/ja/returns"
+  },
+  {
+    "source_id": "pol-return-exclusions-ja",
+    "topic_id": "return-exclusions",
+    "language": "ja",
+    "title": "返品できない商品",
+    "body": "次の商品は、破損や不良がある場合を除き、返品できません：開封済みのインクボトルと替えカートリッジ、お名前の印字や刻印をした商品、ギフトカード、「最終セール」と表示されたセール品。破損品、不良品、ご注文と異なる商品については、「破損品・不良品・ご注文と異なる商品が届いた場合」の方針をご覧ください。",
+    "version": 1,
+    "source_view": "/sources/ja/return-exclusions"
+  },
+  {
+    "source_id": "pol-cancellation-ja",
+    "topic_id": "cancellation",
+    "language": "ja",
+    "title": "ご注文のキャンセル",
+    "body": "注文状況が「準備中」の間は、ご注文をキャンセルできます。注文番号を添えてサポートへご連絡ください。キャンセル料はかからず、お支払いいただいた代金は全額返金します。発送後はキャンセルできないため、返品の手続きをご利用ください。名入れ商品は、刻印作業が始まった後（通常はご注文の1営業日後）はキャンセルできません。",
+    "version": 1,
+    "source_view": "/sources/ja/cancellation"
+  },
+  {
+    "source_id": "pol-address-correction-ja",
+    "topic_id": "address-correction",
+    "language": "ja",
+    "title": "お届け先住所の修正",
+    "body": "注文状況が「準備中」の間は、お届け先住所を修正できます。注文番号と、修正後の住所をすべて添えてサポートへご連絡ください。修正後の住所も日本国内である必要があります。発送後は当店で住所を変更できませんが、追跡番号を使って配送業者に転送を依頼できる場合があります。",
+    "version": 1,
+    "source_view": "/sources/ja/address-correction"
+  },
+  {
+    "source_id": "pol-gift-packaging-ja",
+    "topic_id": "gift-packaging",
+    "language": "ja",
+    "title": "ギフト包装",
+    "body": "ギフト包装はご注文ごとに300円で、包装紙とリボンが付きます。100文字までのメッセージカードを添えられます。ギフト注文の納品書には金額を記載しません。注文状況が「準備中」の間は、サポートへご連絡いただければギフト包装を追加できますが、発送後は追加できません。",
+    "version": 1,
+    "source_view": "/sources/ja/gift-packaging"
+  },
+  {
+    "source_id": "pol-support-contact-ja",
+    "topic_id": "support-contact",
+    "language": "ja",
+    "title": "サポートへのお問い合わせ",
+    "body": "サポートへのお問い合わせは、当店ウェブサイトのお問い合わせフォームをご利用ください。注文番号がある場合は添えてください。受付時間は月曜日から金曜日の10:00〜17:00（日本時間。祝日と年末年始休業（12月29日〜1月3日）を除く）で、2営業日以内に返信します。このサイトのアシスタントがお問い合わせ内容を下書きすることもできます。送信する前に内容をご確認ください。",
+    "version": 1,
+    "source_view": "/sources/ja/support-contact"
+  }
+]

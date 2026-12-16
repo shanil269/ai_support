@@ -1,0 +1,95 @@
+{
+  "language": "ja",
+  "label": "prepared",
+  "label_note": "Hand-written answers. Replace with answers recorded from a real model run (with model ID, prompt version, and date) before calling them recorded.",
+  "corpus_version": 1,
+  "scenarios": [
+    {
+      "scenario_id": "damaged-item",
+      "title": "商品が破損して届いた",
+      "hint": "注文番号 YZ-24005、確認コード 6612 でお試しください。",
+      "steps": [
+        {
+          "role": "user",
+          "text": "注文した商品が破損して届きました。"
+        },
+        {
+          "role": "assistant",
+          "text": "破損した状態で届いてしまい、申し訳ありません。破損のご連絡は、お届けから7日以内にお願いします。サポートでは、注文番号、状況の簡単な説明、商品と外箱の写真が必要です。確認が終わるまで、商品と梱包材はすべて保管してください。連絡内容を準備しますので、注文番号と確認コードを教えてください。",
+          "source_ids": ["pol-damage-ja"],
+          "actions": [{ "type": "request_order_details" }]
+        },
+        {
+          "role": "user",
+          "text": "注文番号はYZ-24005、確認コードは6612です。ガラスペンが割れていました。"
+        },
+        {
+          "role": "assistant",
+          "text": "ありがとうございます。ご注文YZ-24005は2026年12月9日に配達済みのため、7日以内のご連絡期間内です。サポートへの連絡内容の下書きを下に作成しました。サポートが内容を確認し、交換品の発送と返金のどちらで対応するかを、通常3営業日以内に判断します。破損品の返送料をご負担いただくことはありません。下書きには写真を添付できないため、報告に必要な商品と外箱の写真の送り方は、サポートから返信の際にご案内があります。サポートが確認を終えるまで、商品と梱包材はすべて保管してください。下書きを確認し、必要に応じて修正してから確定してください。",
+          "source_ids": ["pol-damage-ja"],
+          "actions": [
+            { "type": "order_lookup", "order_id": "YZ-24005", "verification_code": "6612" },
+            {
+              "type": "ticket_draft",
+              "order_id": "YZ-24005",
+              "summary": "ご注文YZ-24005のガラスペンが割れた状態で届きました。配達日は2026年12月9日です。"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "event": "confirm_ticket"
+        },
+        {
+          "role": "system",
+          "copy_key": "ticket_receipt",
+          "actions": [{ "type": "ticket_confirmed", "order_id": "YZ-24005" }]
+        }
+      ]
+    },
+    {
+      "scenario_id": "policy-question",
+      "title": "開封したインクは返品できる？",
+      "hint": "開封済みのインクボトルの返品について聞いてみてください。",
+      "steps": [
+        {
+          "role": "user",
+          "text": "開封したインクボトルは返品できますか？"
+        },
+        {
+          "role": "assistant",
+          "text": "開封済みのインクボトルは、破損や不良がある場合を除き、返品できません。未使用の商品は通常、お届けから14日以内であれば返品できますが、開封済みのインクはその例外です。インクが破損した状態で届いた場合は、サポートへの連絡をお手伝いします。",
+          "source_ids": ["pol-return-exclusions-ja", "pol-returns-ja"],
+          "actions": []
+        }
+      ]
+    },
+    {
+      "scenario_id": "order-status",
+      "title": "注文はいまどこ？",
+      "hint": "注文番号 YZ-24002、確認コード 7360 でお試しください。",
+      "steps": [
+        {
+          "role": "user",
+          "text": "注文YZ-24002は今どこにありますか？"
+        },
+        {
+          "role": "assistant",
+          "text": "お調べします。注文YZ-24002の確認コードを入力してください。",
+          "source_ids": [],
+          "actions": [{ "type": "request_order_details" }]
+        },
+        {
+          "role": "user",
+          "text": "確認コードは7360です。"
+        },
+        {
+          "role": "assistant",
+          "text": "ご注文YZ-24002（万年筆「燕」細字）は、2026年12月8日に北海道へ発送しました。12月9日の最新の追跡情報では輸送中です。北海道へのお届けは通常2〜3日のため、2026年12月10日から12月11日の間に届く見込みです。これは目安であり、保証ではありません。追跡番号はDEMO-TRK-24002です。",
+          "source_ids": ["pol-delivery-estimates-ja", "pol-tracking-ja"],
+          "actions": [{ "type": "order_lookup", "order_id": "YZ-24002", "verification_code": "7360" }]
+        }
+      ]
+    }
+  ]
+}

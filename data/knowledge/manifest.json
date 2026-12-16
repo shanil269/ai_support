@@ -1,0 +1,30 @@
+{
+  "corpus_version": 1,
+  "shop": {
+    "en": "Yuzuha Stationery",
+    "ja": "ゆずは文具店"
+  },
+  "notice": {
+    "en": "Fictional shop. These policies were written for a portfolio demo and do not describe any real business.",
+    "ja": "架空のお店です。これらの方針はポートフォリオ用のデモとして作成したもので、実在の事業者とは関係ありません。"
+  },
+  "languages": ["en", "ja"],
+  "files": {
+    "en": "policies.en.json",
+    "ja": "policies.ja.json"
+  },
+  "topics": [
+    "shipping-areas",
+    "processing-time",
+    "delivery-estimates",
+    "tracking",
+    "delays",
+    "damage",
+    "returns",
+    "return-exclusions",
+    "cancellation",
+    "address-correction",
+    "gift-packaging",
+    "support-contact"
+  ]
+}

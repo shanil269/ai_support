@@ -54,14 +54,32 @@ query embedding. A Bedrock embedding build costs money: it needs the cost reserv
 and budget check from the plan first, and it stops if too little budget would be left
 for clients that month. A free local model may be used for spike comparisons.
 
-The commands are added here when the scripts exist (content in milestone 01, index
-and embeddings in milestone 06).
+No index or embedding script exists yet; its commands are added here in milestone 06.
 
 ## Check
 
-Run what exists and report real output:
+Run the content cross-check and report its real output:
 
-- a search of `data/` and `tests/evaluation/` for email addresses, phone numbers, and
-  street addresses (expect only obviously fictional ones);
-- the content cross-check tests (EN/JA topic pairs, case counts per split and
-  language, held-out folder separate), once they exist.
+```sh
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
+
+It checks, with the standard library only:
+
+- policies: 12 topics in both languages, field format, and the same numbers in each
+  EN/JA pair (fees, days, dates);
+- orders: totals and shipping fees, ship and delivery dates against the processing,
+  delivery, and delay policies;
+- demo scripts: real source IDs and order lookups, matching EN/JA numbers and
+  actions, and a ticket only after the user confirms;
+- evaluation set: 24 cases with the required mix, real references, and held-out
+  questions not reused (structure only);
+- interface copy: identical keys and matching numbers in both languages;
+- privacy: no email addresses, phone numbers, postal codes, or links in `data/` or
+  `tests/evaluation/`.
+
+When a policy fact changes, update the constants at the top of `tests/test_content.py`,
+the affected orders, scripts, and cases, and bump the versions.
+
+The tests cannot judge Japanese quality. The owner reviews Japanese text before it is
+final.
