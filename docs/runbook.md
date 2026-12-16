@@ -54,18 +54,26 @@ cost exposure. The model budget does not cover it.
 
 | Item | Design | Price facts | Estimate |
 | --- | --- | --- | --- |
-| Chat model | Off by default; cheapest candidate that passes the development targets; Nova if credits do not cover Claude | Bedrock per-token prices: pending (not readable on the price page on 2026-12-14). Planning figure: Claude Haiku 5.5 Anthropic list price, USD 0.10 per million input and USD 0.50 per million output tokens; the Bedrock rate may differ. | See below |
-| Embeddings | Titan Text Embeddings V2: passages only when content changes (vectors committed), one query call per turn | Pending | Included below |
+| Chat model | Live mode starts switched off. The pick is the lowest-priced model that meets the development-set targets, with Nova as the choice when credits exclude Claude | Bedrock per-token prices: pending (not readable on the price page on 2026-12-14). Planning figure: Claude Haiku 5.5 Anthropic list price, USD 0.10 per million input and USD 0.50 per million output tokens; the Bedrock rate may differ. | See below |
+| Embeddings | Titan Text Embeddings V2: passages are embedded again only after a content change and the vectors are stored in Git; each live turn embeds its question once | Pending | Included below |
 
-Worst-case turn (two full chat calls plus one query embedding, thinking off) at the
-planning figure: about USD 0.0017. 300 turns/month: about USD 0.51.
+Worst-case turn, thinking off, using the per-call bounds of 6,000 input and 500
+output tokens:
+
+- two full chat calls: 12,000 input tokens x USD 0.10/M = USD 0.0012, plus 1,000
+  output tokens x USD 0.50/M = USD 0.0005, so USD 0.0017;
+- one query embedding: under 500 tokens (one message of at most 800 characters);
+  price pending, expected well under USD 0.0001.
+
+About USD 0.0017 per turn, so 300 turns/month is about USD 0.51. Recalculate with
+the official Bedrock rates for the chosen model IDs before the first call.
 
 Caps (approved 2026-11-18): 20 turns/day overall, 10 turns/day per invite, 300
 turns/month, 8 turns per session, and USD 1/month of model spend, which also covers
 evaluation, smoke tests, and embedding builds. Whichever limit is reached first wins.
-Evaluation and embedding scripts stop if less than USD 0.50 would be left for clients
-that month. If the measured Bedrock worst case is higher than this estimate, lower the
-caps or keep the site sample-only.
+Evaluation and embedding scripts keep at least USD 0.50 of each month's budget free
+for client turns. If the measured Bedrock worst case comes out above this estimate,
+reduce the caps, or release the site with prepared samples only.
 
 ### 5. Other
 
@@ -73,13 +81,17 @@ caps or keep the site sample-only.
 | --- | --- | --- |
 | Domain/DNS | Default AWS address; no domain purchase | USD 0 (a hosted zone would add a monthly charge) |
 | CI | Local checks first, few CI runs on GitHub | USD 0 within the free minutes |
-| AWS Budgets | One USD 1/month account budget, alerts at 50% and 100% of actual spend, plus free-tier alerts. Alerts can be delayed and are not a hard stop. | USD 0 |
+| AWS Budgets | A USD 1/month budget on the whole account that warns at half and at the full amount of real spend, together with free-tier usage alerts. Warnings may arrive late and never stop spending by themselves. | USD 0 |
 
 ### Total
 
 - Sample-only release (static hosting): about USD 0/month.
-- With the `data` and `api` stacks at demo volume: about USD 0.01/month before free
-  tiers and credits.
+- With the `data` and `api` stacks at demo volume: USD 0 for Lambda inside its free
+  tier, plus about USD 0.002 for DynamoDB. Worst case with no Lambda free tier left:
+  about USD 0.09/month (5,250 GB-seconds x USD 0.0000166667 = USD 0.0875, plus
+  DynamoDB). Adding the 100,000-request junk-traffic case from section 3 (about
+  USD 0.10) gives a combined ceiling of about USD 0.20/month. These figures exclude
+  KMS and CloudWatch Logs, whose prices are pending.
 - Live model use: capped at USD 1/month; expected about USD 0.51 at the full 300 turns.
 
 ### Pending account checks
@@ -90,7 +102,10 @@ caps or keep the site sample-only.
 | Acceptance of small storage and request charges | Milestone 05 |
 | Region and Bedrock model access (chat and embeddings) | Milestones 05 and 06 |
 | Official Bedrock prices for the exact model IDs in that region | Milestone 06 (before the first model call) |
-| Whether credits cover Claude on Bedrock (it may be billed through AWS Marketplace); if not, use Nova and Titan | Milestone 06 |
+| Whether credits cover Claude on Bedrock (Claude usage can be charged as a Marketplace purchase, which credits might exclude); if not, use Nova and Titan | Milestone 06 |
 | KMS and CloudWatch Logs prices and free allowances | Milestone 05 |
-| Owner acceptance of the `api` stack's non-model cost | Before the `api` stack is deployed |
+| DynamoDB on-demand request prices, re-confirmed on the live price page | Milestone 05 |
+| Lambda arm64 price, if arm64 is chosen at scaffolding | Milestone 05 |
+| S3 Standard storage and PUT prices (only matter if the CloudFront Free plan does not apply) | Milestone 08 |
+| Owner acceptance of the `api` stack's non-model cost | Milestone 08 (before its step that deploys the `api` stack) |
 | CloudFront Free plan eligibility and header support | Milestone 08 |

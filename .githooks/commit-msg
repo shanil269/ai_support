@@ -2,7 +2,8 @@
 # English Conventional Commit subject, a Milestone trailer, and no AI attribution.
 set -eu
 msg_file=$1
-subject=$(grep -v '^#' "$msg_file" | head -n 1)
+# The subject is the first line that is not a comment and not blank.
+subject=$(grep -v '^#' "$msg_file" | grep -v '^[[:space:]]*$' | head -n 1 || true)
 
 if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [^ ].*'; then
   echo "commit-msg: subject must be 'type(scope): description' (feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert)." >&2
@@ -12,11 +13,11 @@ if [ "${#subject}" -gt 72 ]; then
   echo "commit-msg: subject is longer than 72 characters." >&2
   exit 1
 fi
-if ! git interpret-trailers --parse "$msg_file" | grep -Eq '^Milestone: ([0-9]{2}|none - .+)$'; then
-  echo "commit-msg: add a trailer 'Milestone: NN' or 'Milestone: none - <instruction>'." >&2
+if ! git interpret-trailers --parse "$msg_file" | grep -Eq '^Milestone: (0[0-9]|10|none - .+)$'; then
+  echo "commit-msg: add a trailer 'Milestone: 00' to 'Milestone: 10', or 'Milestone: none - <instruction>'." >&2
   exit 1
 fi
-if grep -Eiq '^(co-authored-by:.*(claude|anthropic|openai|copilot)|.*generated with \[?claude)' "$msg_file"; then
+if grep -v '^#' "$msg_file" | grep -Eiq '(co-authored-by|assisted-by|generated-by|signed-off-by):.*(claude|anthropic|openai|chatgpt|copilot|gemini)|(generated|written|created|assisted) (with|by) \[?(claude|anthropic|openai|chatgpt|copilot|gemini)'; then
   echo "commit-msg: remove AI attribution lines." >&2
   exit 1
 fi
