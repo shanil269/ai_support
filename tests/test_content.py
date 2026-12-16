@@ -352,6 +352,49 @@ class EvaluationSetTests(unittest.TestCase):
             self.assertNotIn(case["input"], development | samples, case["case_id"])
 
 
+UI_COPY = ROOT / "data" / "ui" / "copy.json"
+REQUIRED_COPY = {
+    "mode_sample_badge", "mode_live_badge", "try_live_link", "language_change_notice",
+    "invite_help", "ticket_receipt", "retention_notice", "live_privacy_notice",
+    "footer_fictional_notice", "error_input_empty", "error_input_too_long", "error_unsupported",
+    "error_no_source", "error_order_not_found", "error_invite_invalid", "error_invite_expired",
+    "error_invite_revoked", "error_session_ended", "error_live_disabled", "error_timeout",
+    "error_provider_failure", "error_malformed_response", "error_rate_limit",
+    "error_ticket_conflict", "error_stale_confirmation", "limit_session_turns",
+    "limit_invite_daily", "limit_global_daily", "limit_monthly_turns", "limit_monthly_budget",
+}
+NOT_TRANSLATED = {"app_name", "language_toggle"}
+
+
+class UiCopyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.copy = load_json(UI_COPY)
+
+    def test_same_keys_in_both_languages_and_none_empty(self):
+        self.assertEqual(set(self.copy["en"]), set(self.copy["ja"]))
+        for lang in LANGUAGES:
+            for key, text in self.copy[lang].items():
+                self.assertTrue(text.strip(), f"{lang} {key}")
+
+    def test_required_messages_exist(self):
+        self.assertLessEqual(REQUIRED_COPY, set(self.copy["en"]))
+
+    def test_translations_keep_numbers_and_are_japanese(self):
+        for key, english in self.copy["en"].items():
+            japanese = self.copy["ja"][key]
+            self.assertEqual(numbers_in(english), numbers_in(japanese), key)
+            if key not in NOT_TRANSLATED:
+                self.assertRegex(japanese, r"[぀-ヿ一-鿿]", key)
+
+    def test_samples_only_use_known_copy_keys(self):
+        for lang in LANGUAGES:
+            for scenario in load_json(SAMPLES / f"samples.{lang}.json")["scenarios"]:
+                for step in scenario["steps"]:
+                    if "copy_key" in step:
+                        self.assertIn(step["copy_key"], self.copy[lang])
+
+
 class PrivacyTests(unittest.TestCase):
     """Fictional data only: no contact details or links anywhere in the content."""
 
