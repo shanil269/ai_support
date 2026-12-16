@@ -1,0 +1,84 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# CI never calls a paid model and holds no cloud credentials.
+jobs:
+  content-and-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.13.5" }
+      - name: Content cross-check
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: API lint, typecheck, tests, audit
+        working-directory: apps/api
+        run: |
+          uv sync --frozen
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy
+          uv run pytest -q
+          uv run pip-audit --strict --progress-spinner off
+      - name: Infrastructure validation
+        run: uvx --from cfn-lint==1.63.0 cfn-lint infra/*.yaml
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: apps/web/.nvmrc, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.13.5" }
+      - name: Install
+        working-directory: apps/web
+        run: npm ci --no-fund
+      - name: Contract drift
+        run: scripts/check-contracts.sh
+      - name: Lint, typecheck, unit tests, audit
+        working-directory: apps/web
+        run: |
+          npm audit --audit-level=low
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Build and bundle scan
+        working-directory: apps/web
+        run: |
+          npm run build
+          npm run check:bundle
+          npm run build:e2e
+      - name: Offline E2E
+        working-directory: apps/web
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: apps/web/playwright-report, retention-days: 7 }
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: gitleaks over the full history
+        env: { GITLEAKS_VERSION: "8.30.1" }
+        run: |
+          curl -sSfL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf gitleaks.tgz gitleaks
+          ./gitleaks git --redact --no-banner .
