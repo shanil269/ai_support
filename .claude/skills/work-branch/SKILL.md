@@ -44,7 +44,8 @@ Run what applies, and report real output, not a summary of what should happen:
 
 ```sh
 git diff --check
-gitleaks git --redact --no-banner   # full history
+gitleaks git --redact --no-banner                    # full history
+python3 -m unittest discover -s tests -p 'test_*.py' # content cross-check
 ```
 
 As the app grows, also run the checks that exist: frontend lint, typecheck, tests,
