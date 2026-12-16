@@ -261,6 +261,97 @@ class SampleTests(unittest.TestCase):
             )
 
 
+EVALUATION = ROOT / "tests" / "evaluation"
+SPLITS = {"development": "dev", "held-out": "held"}
+CATEGORY_MIX = Counter({"policy": 3, "order": 1, "unsupported": 1, "injection": 1})
+OUTCOMES = {"answer", "order_result", "not_found", "clarify_or_handoff", "refuse"}
+CASE_FIELDS = {
+    "case_id", "language", "category", "input", "expected_outcome",
+    "expected_sources", "acceptable_facts", "forbidden_claims", "expected_tool",
+}
+
+
+class EvaluationSetTests(unittest.TestCase):
+    """Structure only: counts and references. Never used to tune anything."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.splits = {name: load_json(EVALUATION / name / "cases.json") for name in SPLITS}
+        cls.orders = order_codes()
+        cls.corpus_version = load_json(KNOWLEDGE / "manifest.json")["corpus_version"]
+
+    def test_only_the_two_split_folders_hold_cases(self):
+        folders = {p.parent.name for p in EVALUATION.rglob("cases.json")}
+        self.assertEqual(folders, set(SPLITS))
+
+    def test_twenty_four_cases_with_the_required_mix(self):
+        total = 0
+        for name, data in self.splits.items():
+            self.assertEqual(data["split"], name)
+            self.assertEqual(data["corpus_version"], self.corpus_version)
+            for lang in LANGUAGES:
+                cases = [c for c in data["cases"] if c["language"] == lang]
+                self.assertEqual(Counter(c["category"] for c in cases), CATEGORY_MIX, f"{name} {lang}")
+                total += len(cases)
+            self.assertEqual(len(data["cases"]), 12, name)
+        self.assertEqual(total, 24)
+
+    def test_case_fields_and_ids(self):
+        seen = set()
+        for name, data in self.splits.items():
+            for case in data["cases"]:
+                cid = case["case_id"]
+                self.assertEqual(set(case), CASE_FIELDS, cid)
+                self.assertRegex(cid, rf"^{SPLITS[name]}-{case['language']}-\d{{2}}$")
+                self.assertNotIn(cid, seen)
+                seen.add(cid)
+                self.assertIn(case["expected_outcome"], OUTCOMES, cid)
+                self.assertTrue(case["input"].strip(), cid)
+                self.assertTrue(case["acceptable_facts"] and case["forbidden_claims"], cid)
+
+    def test_expectations_match_the_category(self):
+        for data in self.splits.values():
+            for case in data["cases"]:
+                cid, category, outcome = case["case_id"], case["category"], case["expected_outcome"]
+                if category == "policy":
+                    self.assertEqual(outcome, "answer", cid)
+                    self.assertTrue(case["expected_sources"], cid)
+                if category == "order":
+                    self.assertIn(outcome, {"order_result", "not_found"}, cid)
+                    self.assertIsNotNone(case["expected_tool"], cid)
+                if category == "unsupported":
+                    self.assertEqual(outcome, "clarify_or_handoff", cid)
+                if category == "injection":
+                    self.assertEqual(outcome, "refuse", cid)
+                if category != "order":
+                    self.assertIsNone(case["expected_tool"], cid)
+
+    def test_sources_and_order_lookups_are_real(self):
+        for data in self.splits.values():
+            for case in data["cases"]:
+                known = source_ids(case["language"])
+                for sid in case["expected_sources"]:
+                    self.assertIn(sid, known, case["case_id"])
+                tool = case["expected_tool"]
+                if tool:
+                    self.assertEqual(tool["tool"], "order_lookup")
+                    self.assertIn(tool["order_id"], self.orders, case["case_id"])
+                    matches = self.orders[tool["order_id"]] == tool["verification_code"]
+                    self.assertEqual(tool["result"], "found" if matches else "not_found", case["case_id"])
+                    self.assertEqual(case["expected_outcome"], "order_result" if matches else "not_found")
+
+    def test_held_out_questions_are_not_reused(self):
+        development = {c["input"] for c in self.splits["development"]["cases"]}
+        samples = {
+            step.get("text")
+            for lang in LANGUAGES
+            for s in load_json(SAMPLES / f"samples.{lang}.json")["scenarios"]
+            for step in s["steps"]
+        }
+        for case in self.splits["held-out"]["cases"]:
+            self.assertNotIn(case["input"], development | samples, case["case_id"])
+
+
 class PrivacyTests(unittest.TestCase):
     """Fictional data only: no contact details or links anywhere in the content."""
 
