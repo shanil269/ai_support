@@ -8,8 +8,9 @@ import boto3
 import pytest
 from moto import mock_aws
 
+from app.budget import Caps, Reservation, day_key, month_key
 from app.params import SsmParameterStore
-from app.store import DynamoStore, SessionRecord, TicketRecord, TicketResult, TurnResult
+from app.store import DynamoStore, SessionRecord, TicketRecord, TicketResult
 
 NOW = 1_800_000_000
 
@@ -81,24 +82,100 @@ def test_session_round_trip_and_end(store: DynamoStore) -> None:
     store.end_session("missing")  # no error
 
 
-def test_turn_limits(store: DynamoStore) -> None:
-    store.create_session(session())
-    assert store.record_turn("s1", NOW, 2, 3) is TurnResult.OK
-    assert store.record_turn("s1", NOW + 1, 2, 3) is TurnResult.RATE
-    assert store.record_turn("s1", NOW + 5, 2, 3) is TurnResult.OK
-    assert store.record_turn("s1", NOW + 10, 2, 3) is TurnResult.LIMIT
-    store.end_session("s1")
-    assert store.record_turn("s1", NOW + 20, 9, 3) is TurnResult.ENDED
-    assert store.record_turn("nope", NOW, 9, 3) is TurnResult.ENDED
+CAPS = Caps(
+    session_turns=8,
+    global_daily_turns=5,
+    monthly_turns=7,
+    monthly_budget_micro=10_000,
+    client_reserve_micro=5_000,
+    min_turn_interval=3,
+)
 
 
-def test_parallel_turns_never_exceed_the_limit(store: DynamoStore) -> None:
+def reserve(
+    store: DynamoStore,
+    sid: str,
+    now: int,
+    invite: str = "inv_1",
+    limit: int = 10,
+    cost: int = 1000,
+    caps: Caps = CAPS,
+) -> Reservation:
+    return store.reserve_turn(sid, invite, limit, cost, now, caps)
+
+
+def test_session_turns_rate_and_end(store: DynamoStore) -> None:
     store.create_session(session())
-    with ThreadPoolExecutor(8) as pool:
-        results = list(pool.map(lambda i: store.record_turn("s1", NOW + 100 * i, 3, 0), range(10)))
-    assert results.count(TurnResult.OK) == 3
-    record = store.get_session("s1", NOW)
-    assert record is not None and record.turn_count == 3
+    caps = Caps(session_turns=2, min_turn_interval=3)
+    assert reserve(store, "s1", NOW, caps=caps) is Reservation.OK
+    assert reserve(store, "s1", NOW + 1, caps=caps) is Reservation.RATE_LIMIT
+    assert reserve(store, "s1", NOW + 5, caps=caps) is Reservation.OK
+    assert reserve(store, "s1", NOW + 10, caps=caps) is Reservation.SESSION_TURNS
+    store.create_session(session("s2"))
+    store.end_session("s2")
+    assert reserve(store, "s2", NOW) is Reservation.SESSION_ENDED
+    assert reserve(store, "missing", NOW) is Reservation.SESSION_ENDED
+
+
+def test_each_cap_reports_its_limit_and_charges_nothing(store: DynamoStore) -> None:
+    for i in range(10):
+        store.create_session(session(f"s{i}", expires_at=NOW + 3 * 86400))
+    # Per-invite daily limit 2.
+    assert reserve(store, "s0", NOW, limit=2) is Reservation.OK
+    assert reserve(store, "s1", NOW, limit=2) is Reservation.OK
+    assert reserve(store, "s2", NOW, limit=2) is Reservation.INVITE_DAILY
+    # Global daily limit 5 (other invites).
+    for i, sid in enumerate(("s3", "s4", "s5")):
+        assert reserve(store, sid, NOW, invite=f"inv_{i + 2}") is Reservation.OK
+    assert reserve(store, "s6", NOW, invite="inv_9") is Reservation.GLOBAL_DAILY
+    month = store.usage("USAGE#GLOBAL", f"MONTH#{month_key(NOW)}", NOW)
+    assert (month.turns, month.cost_micro) == (5, 5000)
+    # A failed reservation changed nothing: the session item has no new turn.
+    record = store.get_session("s6", NOW)
+    assert record is not None and record.turn_count == 0
+    # Next Japan-time day: daily caps reset, monthly turn cap (7) applies.
+    tomorrow = NOW + 86400
+    assert day_key(tomorrow) != day_key(NOW)
+    assert reserve(store, "s7", tomorrow, invite="inv_a") is Reservation.OK
+    assert reserve(store, "s8", tomorrow, invite="inv_b") is Reservation.OK
+    assert reserve(store, "s9", tomorrow, invite="inv_c") is Reservation.MONTHLY_TURNS
+
+
+def test_monthly_budget(store: DynamoStore) -> None:
+    store.create_session(session())
+    store.create_session(session("s2"))
+    caps = Caps(monthly_budget_micro=1500)
+    assert reserve(store, "s1", NOW, caps=caps) is Reservation.OK
+    assert reserve(store, "s2", NOW, caps=caps) is Reservation.MONTHLY_BUDGET
+
+
+def test_parallel_reservations_never_oversubscribe(store: DynamoStore) -> None:
+    for i in range(12):
+        store.create_session(session(f"p{i}"))
+    with ThreadPoolExecutor(12) as pool:
+        results = list(
+            pool.map(lambda i: reserve(store, f"p{i}", NOW, invite=f"inv_{i}"), range(12))
+        )
+    ok = results.count(Reservation.OK)
+    day = store.usage("USAGE#GLOBAL", f"DAY#{day_key(NOW)}", NOW)
+    assert ok <= CAPS.global_daily_turns
+    assert day.turns == ok and day.cost_micro == ok * 1000
+
+
+def test_last_session_turn_race(store: DynamoStore) -> None:
+    store.create_session(session(turn_count=7, last_turn_at=NOW - 100))
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: reserve(store, "s1", NOW), range(2)))
+    assert results.count(Reservation.OK) == 1
+
+
+def test_script_reservation_keeps_the_client_reserve(store: DynamoStore) -> None:
+    assert store.reserve_script(4000, NOW, CAPS)
+    assert not store.reserve_script(1001, NOW, CAPS)  # would leave less than 5000 for clients
+    assert store.reserve_script(1000, NOW, CAPS)
+    month = store.usage("USAGE#GLOBAL", f"MONTH#{month_key(NOW)}", NOW)
+    assert (month.turns, month.cost_micro) == (0, 5000)
+    assert not store.reserve_script(6000, NOW + 40 * 86400, CAPS)  # larger than the room at all
 
 
 def test_tickets_idempotent_limited_and_deleted(store: DynamoStore) -> None:

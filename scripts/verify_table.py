@@ -1,0 +1,77 @@
+"""Check the deployed `data` table's conditional writes, without any model call.
+
+Run it yourself with short-lived SSO credentials after deploying the data stack:
+
+  cd apps/api
+  AWS_PROFILE=... AWS_REGION=... uv run python ../../scripts/verify_table.py --table <name>
+
+It creates one throwaway session (24-hour expiry) and makes reservations at cost 0, so
+the month's reserved budget does not change. It adds 1 turn to today's global and
+monthly turn counters and to one throwaway invite's daily counter. It shows that a
+second turn inside the rate window is refused, that a throwaway invite with a daily
+limit of 1 is refused on its second turn, and that the script reservation refuses a
+cost that would cut into the client reserve. Nothing calls Bedrock.
+"""
+
+import argparse
+import secrets
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "api"))
+
+from app.budget import Caps, Reservation  # noqa: E402
+from app.store import SESSION_TTL, DynamoStore, SessionRecord, Store  # noqa: E402
+
+
+def run(store: Store, now: int) -> list[str]:
+    caps = Caps()
+    invite_id = "inv_verify_" + secrets.token_hex(4)
+    first, second = "verify-" + secrets.token_hex(8), "verify-" + secrets.token_hex(8)
+    for sid in (first, second):
+        store.create_session(SessionRecord(sid, invite_id, 0, 0, 0, False, now + SESSION_TTL))
+    results = [
+        ("first turn", store.reserve_turn(first, invite_id, 1, 0, now, caps), Reservation.OK),
+        (
+            "same session inside the rate window",
+            store.reserve_turn(first, invite_id, 9, 0, now + 1, caps),
+            Reservation.RATE_LIMIT,
+        ),
+        (
+            "second turn on an invite limited to 1 per day",
+            store.reserve_turn(second, invite_id, 1, 0, now, caps),
+            Reservation.INVITE_DAILY,
+        ),
+    ]
+    lines = []
+    failed = False
+    for label, got, expected in results:
+        ok = got is expected
+        failed |= not ok
+        lines.append(f"{'PASS' if ok else 'FAIL'}  {label}: {got.value}")
+    too_big = caps.monthly_budget_micro - caps.client_reserve_micro + 1
+    refused = not store.reserve_script(too_big, now, caps)
+    failed |= not refused
+    lines.append(
+        f"{'PASS' if refused else 'FAIL'}  script reservation over the client reserve refused"
+    )
+    store.end_session(first)
+    store.end_session(second)
+    lines.append("FAILED" if failed else "All conditional writes behaved as expected.")
+    return lines
+
+
+def main() -> int:
+    import boto3  # noqa: PLC0415
+
+    parser = argparse.ArgumentParser(prog="verify_table.py")
+    parser.add_argument("--table", required=True)
+    args = parser.parse_args()
+    lines = run(DynamoStore(boto3.client("dynamodb"), args.table), int(time.time()))
+    print("\n".join(lines))
+    return 1 if lines[-1] == "FAILED" else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
