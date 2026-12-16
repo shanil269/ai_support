@@ -109,3 +109,46 @@ reduce the caps, or release the site with prepared samples only.
 | S3 Standard storage and PUT prices (only matter if the CloudFront Free plan does not apply) | Milestone 08 |
 | Owner acceptance of the `api` stack's non-model cost | Milestone 08 (before its step that deploys the `api` stack) |
 | CloudFront Free plan eligibility and header support | Milestone 08 |
+
+## Emergency disable
+
+Use this when live AI must stop at once: unexpected spend, abuse, or a bad answer.
+The sample site stays up in every step. Run the commands in your own terminal with
+short-lived SSO credentials, after checking the account ID and region.
+
+1. Turn the live flag off. Running functions read it again within 60 seconds; new
+   sessions, chat, order lookup, and tickets then answer `live_disabled`, and no model
+   call is made.
+
+   ```sh
+   cd apps/api
+   AWS_PROFILE=<profile> AWS_REGION=<region> uv run python ../../scripts/setup_ssm.py --live off
+   ```
+
+2. If requests must stop before the 60 seconds pass, or the function itself is the
+   problem, set its reserved concurrency to 0. Every API request is then refused by
+   Lambda before any code runs.
+
+   ```sh
+   aws lambda put-function-concurrency --function-name support-desk-api \
+     --reserved-concurrent-executions 0 --profile <profile> --region <region>
+   ```
+
+3. If one invite is the cause, revoke only that invite instead
+   (`scripts/invite.py revoke <invite-id>`); its sessions stop within 60 seconds.
+
+To restore: set reserved concurrency back to 2
+(`aws lambda put-function-concurrency ... --reserved-concurrent-executions 2`), then
+`setup_ssm.py --live on`. Check the cost counters first: a reached cap stays reached
+until 00:00 Japan time (daily) or the 1st of the month (monthly).
+
+## Cost guard
+
+Every live turn reserves the worst-case cost of a full turn (two chat calls at the
+input and output bounds plus one query embedding) before any model call, in one
+DynamoDB transaction over the session item and the per-invite daily, global daily, and
+global monthly counters. Reservations are never settled or refunded. If the table
+cannot be reached, the request fails closed. Paid scripts (evaluation, embedding
+builds) reserve on the same monthly counter and are refused when less than USD 0.50
+would be left for clients that month.
+
