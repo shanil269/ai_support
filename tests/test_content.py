@@ -126,6 +126,8 @@ class BusinessDayTests(unittest.TestCase):
     def test_weekends_and_the_year_end_break_are_skipped(self):
         # Sat 26 Dec 2026 to Tue 5 Jan 2027: Mon 28 Dec, Mon 4 Jan, Tue 5 Jan.
         self.assertEqual(business_days_between(dt.date(2026, 12, 26), dt.date(2027, 1, 5)), 3)
+        # Tue 31 Dec 2024 to Mon 6 Jan 2025: Fri 3 Jan is still inside the break.
+        self.assertEqual(business_days_between(dt.date(2024, 12, 31), dt.date(2025, 1, 6)), 1)
         # Mon 7 Dec to Fri 11 Dec 2026: four business days after the start.
         self.assertEqual(business_days_between(dt.date(2026, 12, 7), dt.date(2026, 12, 11)), 4)
 
