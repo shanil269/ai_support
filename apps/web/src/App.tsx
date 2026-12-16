@@ -45,7 +45,7 @@ export function App() {
 
   const askLive = async (text: string) => {
     dispatch({ type: "live_question", text });
-    const result = await liveApi.chat(text);
+    const result = await liveApi.chat(text, lang);
     if (result.ok) dispatch({ type: "live_answer", text: result.value.answer });
     else dispatch({ type: "live_error", copyKey: errorCopyKey(result.error) });
   };

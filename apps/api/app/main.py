@@ -11,6 +11,8 @@ import secrets
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeoutError
 from dataclasses import dataclass, field
 from typing import Annotated, Any
 
@@ -24,6 +26,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app import content
+from app.budget import Caps, Reservation, worst_case_turn_micro
 from app.contracts import (
     MAX_BODY_BYTES,
     MAX_TICKETS_PER_SESSION,
@@ -46,7 +49,13 @@ from app.contracts import (
 )
 from app.invites import Invite, InviteRegistry
 from app.params import MemoryParameterStore, ParameterStore, ParameterUnavailableError
-from app.provider import ChatProvider, ProviderError
+from app.provider import (
+    PROVIDER_TIMEOUT_SECONDS,
+    ChatProvider,
+    ProviderAnswer,
+    ProviderError,
+    ProviderTimeoutError,
+)
 from app.security import (
     TokenClaims,
     draft_digest,
@@ -66,13 +75,10 @@ from app.store import (
     StoreUnavailableError,
     TicketRecord,
     TicketResult,
-    TurnResult,
 )
 
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 SESSION_SECONDS = 2 * 3600
-MAX_SESSION_TURNS = 8
-MIN_TURN_INTERVAL = 3  # seconds between turns in one session
 WRONG_CODES_PER_HOUR = 10
 
 log = logging.getLogger("support_desk")
@@ -94,6 +100,11 @@ SAFE_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.LIMIT_SESSION_TURNS: "This session has reached its turn limit.",
     ErrorCode.RATE_LIMIT: "Too many requests. Wait a moment.",
     ErrorCode.PROVIDER_FAILURE: "The answer could not be completed.",
+    ErrorCode.TIMEOUT: "The answer took too long.",
+    ErrorCode.LIMIT_INVITE_DAILY: "This invite has reached today's limit.",
+    ErrorCode.LIMIT_GLOBAL_DAILY: "Today's limit for all visitors has been reached.",
+    ErrorCode.LIMIT_MONTHLY_TURNS: "This month's turn limit has been reached.",
+    ErrorCode.LIMIT_MONTHLY_BUDGET: "This month's budget has been used.",
     ErrorCode.MALFORMED_RESPONSE: "The answer failed a safety check.",
 }
 
@@ -114,6 +125,9 @@ class Services:
     store: Store
     clock: Clock = field(default=lambda: int(time.time()))
     provider: ChatProvider | None = None
+    caps: Caps = field(default_factory=Caps)
+    turn_cost_micro: int = field(default_factory=worst_case_turn_micro)
+    provider_timeout: float = PROVIDER_TIMEOUT_SECONDS
     config: RuntimeConfig = field(init=False)
     registry: InviteRegistry = field(init=False)
 
@@ -448,21 +462,20 @@ def register_routes(app: FastAPI) -> None:
         key = services.config.keys().token
         check_history(key, session, body.history)
         now = services.clock()
-        result = services.store.record_turn(
-            session.claims.session_id, now, MAX_SESSION_TURNS, MIN_TURN_INTERVAL
+        # The guard: no provider call unless the worst-case cost of the whole turn was
+        # reserved against every cap in one transaction. Never settled or refunded.
+        reservation = services.store.reserve_turn(
+            session.claims.session_id,
+            session.invite.invite_id,
+            session.invite.daily_limit,
+            services.turn_cost_micro,
+            now,
+            services.caps,
         )
-        if result is TurnResult.ENDED:
-            raise ApiError(401, ErrorCode.SESSION_ENDED)
-        if result is TurnResult.LIMIT:
-            raise ApiError(429, ErrorCode.LIMIT_SESSION_TURNS)
-        if result is TurnResult.RATE:
-            raise ApiError(429, ErrorCode.RATE_LIMIT)
-        if services.provider is None:
-            raise ApiError(503, ErrorCode.PROVIDER_FAILURE)
-        try:
-            answer = services.provider.answer(body.language, body.message, body.history)
-        except ProviderError as exc:
-            raise ApiError(503, ErrorCode.PROVIDER_FAILURE) from exc
+        if reservation is not Reservation.OK:
+            status = 401 if reservation is Reservation.SESSION_ENDED else 429
+            raise ApiError(status, ErrorCode(reservation.value))
+        answer = call_provider(services, body)
         known = content.source_ids(body.language)
         if not answer.answer.strip() or any(s not in known for s in answer.source_ids):
             raise ApiError(503, ErrorCode.MALFORMED_RESPONSE)
@@ -534,6 +547,29 @@ def register_routes(app: FastAPI) -> None:
         if result is TicketResult.EXISTS and not equal(stored.digest, digest):
             raise ApiError(409, ErrorCode.TICKET_CONFLICT)
         return TicketConfirmResponse(ticket_id=stored.ticket_id, status="created")
+
+
+# A call that times out keeps its worker thread until the provider returns; calls queued
+# behind a full pool are cancelled at the timeout and never reach the provider (safe).
+# Lambda reserved concurrency (2) bounds how many requests can wait here at once.
+_provider_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="provider")
+
+
+def call_provider(services: Services, body: ChatRequest) -> ProviderAnswer:
+    """The only way to call a provider. Callers must hold a reservation for this turn."""
+    provider = services.provider
+    if provider is None:
+        raise ApiError(503, ErrorCode.PROVIDER_FAILURE)
+    future = _provider_pool.submit(provider.answer, body.language, body.message, body.history)
+    try:
+        return future.result(timeout=services.provider_timeout)
+    except FutureTimeoutError as exc:
+        future.cancel()
+        raise ApiError(503, ErrorCode.TIMEOUT) from exc
+    except ProviderTimeoutError as exc:
+        raise ApiError(503, ErrorCode.TIMEOUT) from exc
+    except ProviderError as exc:
+        raise ApiError(503, ErrorCode.PROVIDER_FAILURE) from exc
 
 
 def validate_action(action: dict[str, Any]) -> RequestOrderDetailsAction | TicketDraftAction:

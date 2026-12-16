@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from app.main import Services, create_app  # noqa: E402
 from app.params import MemoryParameterStore  # noqa: E402
-from app.provider import ProviderAnswer  # noqa: E402
+from app.provider import FakeProvider  # noqa: E402
 from app.settings import Settings  # noqa: E402
 from app.store import MemoryStore  # noqa: E402
 
@@ -31,16 +31,6 @@ class Clock:
 
     def advance(self, seconds: int) -> None:
         self.now += seconds
-
-
-class FakeProvider:
-    def __init__(self) -> None:
-        self.next = ProviderAnswer(answer="Shipping is ¥500.", source_ids=["pol-shipping-areas-en"])
-        self.calls = 0
-
-    def answer(self, language: str, message: str, history: object) -> ProviderAnswer:
-        self.calls += 1
-        return self.next
 
 
 @dataclass
