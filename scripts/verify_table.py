@@ -9,9 +9,11 @@ It creates throwaway sessions (24-hour expiry) and makes reservations at cost 0,
 month's reserved budget does not change; it adds at most 3 turns to today's global and
 monthly turn counters. It shows that a second turn inside the rate window is refused,
 that a throwaway invite with a daily limit of 1 is refused on its second turn, that 8
-parallel reservations on an invite limited to 2 per day let exactly 2 through (real
-DynamoDB transaction isolation), and that the script reservation refuses a cost that
-would cut into the client reserve. Nothing calls Bedrock.
+parallel reservations on an invite limited to 2 per day never let more than 2 through
+and leave the counter equal to the number admitted (real DynamoDB isolation; calls
+cancelled by a transaction conflict fail closed and count as refused), and that the
+script reservation refuses a cost that would cut into the client reserve. Nothing
+calls Bedrock.
 """
 
 import argparse
@@ -23,8 +25,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "api"))
 
-from app.budget import Caps, Reservation  # noqa: E402
-from app.store import SESSION_TTL, DynamoStore, SessionRecord, Store  # noqa: E402
+from app.budget import Caps, Reservation, day_key, month_key  # noqa: E402
+from app.store import (  # noqa: E402
+    SESSION_TTL,
+    DynamoStore,
+    SessionRecord,
+    Store,
+    StoreUnavailableError,
+    counter_keys,
+)
 
 
 def run(store: Store, now: int) -> list[str]:
@@ -50,18 +59,24 @@ def run(store: Store, now: int) -> list[str]:
     parallel = ["verify-" + secrets.token_hex(8) for _ in range(8)]
     for sid in parallel:
         store.create_session(SessionRecord(sid, parallel_invite, 0, 0, 0, False, now + SESSION_TTL))
+
+    def attempt(sid: str) -> str:
+        try:
+            return store.reserve_turn(sid, parallel_invite, 2, 0, now, caps).value
+        except StoreUnavailableError:
+            return "conflict"  # fails closed: no model call would happen
+
     with ThreadPoolExecutor(len(parallel)) as pool:
-        outcomes = list(
-            pool.map(
-                lambda sid: store.reserve_turn(sid, parallel_invite, 2, 0, now, caps), parallel
-            )
-        )
-    admitted = outcomes.count(Reservation.OK)
+        outcomes = list(pool.map(attempt, parallel))
+    admitted = outcomes.count(Reservation.OK.value)
+    key = counter_keys(parallel_invite, day_key(now), month_key(now))["invite_day"]
+    counted = store.usage(*key, now).turns
     lines = []
-    failed = admitted != 2
+    failed = not (1 <= admitted <= 2 and counted == admitted)
     lines.append(
         f"{'PASS' if not failed else 'FAIL'}  8 parallel turns on an invite limited to 2: "
-        f"{admitted} admitted"
+        f"{admitted} admitted, counter {counted}, "
+        f"{outcomes.count('conflict')} cancelled by conflict"
     )
     for label, got, expected in results:
         ok = got is expected
