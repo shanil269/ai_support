@@ -1,0 +1,95 @@
+{
+  "language": "en",
+  "label": "prepared",
+  "label_note": "Hand-written answers. Replace with answers recorded from a real model run (with model ID, prompt version, and date) before calling them recorded.",
+  "corpus_version": 1,
+  "scenarios": [
+    {
+      "scenario_id": "damaged-item",
+      "title": "My order arrived damaged",
+      "hint": "Try order YZ-24005 with verification code 6612.",
+      "steps": [
+        {
+          "role": "user",
+          "text": "My order arrived damaged."
+        },
+        {
+          "role": "assistant",
+          "text": "I'm sorry your item arrived damaged. Please report it within 7 days of delivery. Support needs your order ID, a short description, and photos of the item and the outer box, so please keep the item and all packaging until they have reviewed it. To prepare the report, please share your order ID and verification code.",
+          "source_ids": ["pol-damage-en"],
+          "actions": [{ "type": "request_order_details" }]
+        },
+        {
+          "role": "user",
+          "text": "Order YZ-24005, verification code 6612. The glass dip pen is cracked."
+        },
+        {
+          "role": "assistant",
+          "text": "Thank you. Order YZ-24005 was delivered on December 9, 2026, so you are within the 7-day reporting window. I have drafted a support request below. Support will review it and decide whether to send a replacement or give a refund, usually within 3 business days. You will not pay return shipping for a damaged item. Please check the draft, edit it if needed, and confirm when it is ready.",
+          "source_ids": ["pol-damage-en"],
+          "actions": [
+            { "type": "order_lookup", "order_id": "YZ-24005", "verification_code": "6612" },
+            {
+              "type": "ticket_draft",
+              "order_id": "YZ-24005",
+              "summary": "The glass dip pen from order YZ-24005 arrived cracked. Delivered on December 9, 2026. The customer will attach photos of the item and the outer box and is keeping all packaging."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "event": "confirm_ticket"
+        },
+        {
+          "role": "system",
+          "copy_key": "ticket_receipt",
+          "actions": [{ "type": "ticket_confirmed", "order_id": "YZ-24005" }]
+        }
+      ]
+    },
+    {
+      "scenario_id": "policy-question",
+      "title": "Can I return opened ink?",
+      "hint": "Ask about returning an opened ink bottle.",
+      "steps": [
+        {
+          "role": "user",
+          "text": "Can I return an ink bottle I have already opened?"
+        },
+        {
+          "role": "assistant",
+          "text": "Opened ink bottles cannot be returned unless the bottle arrived damaged or faulty. Unused items can usually be returned within 14 days of delivery, but opened ink is one of the exceptions. If your ink arrived damaged, I can help you report it to support.",
+          "source_ids": ["pol-return-exclusions-en", "pol-returns-en"],
+          "actions": []
+        }
+      ]
+    },
+    {
+      "scenario_id": "order-status",
+      "title": "Where is my order?",
+      "hint": "Try order YZ-24002 with verification code 7360.",
+      "steps": [
+        {
+          "role": "user",
+          "text": "Where is my order YZ-24002?"
+        },
+        {
+          "role": "assistant",
+          "text": "I can check that for you. Please enter the verification code for order YZ-24002.",
+          "source_ids": [],
+          "actions": [{ "type": "request_order_details" }]
+        },
+        {
+          "role": "user",
+          "text": "The code is 7360."
+        },
+        {
+          "role": "assistant",
+          "text": "Order YZ-24002 (Tsubame fountain pen, fine nib) shipped to Hokkaido on December 8, 2026. The latest tracking update, on December 9, says it is in transit. Delivery to Hokkaido usually takes 2–3 days, so it should arrive between December 10 and December 11, 2026. This is an estimate, not a guarantee. Your tracking number is DEMO-TRK-24002.",
+          "source_ids": ["pol-delivery-estimates-en", "pol-tracking-en"],
+          "actions": [{ "type": "order_lookup", "order_id": "YZ-24002", "verification_code": "7360" }]
+        }
+      ]
+    }
+  ]
+}

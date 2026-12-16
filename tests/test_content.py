@@ -185,6 +185,82 @@ class OrderTests(unittest.TestCase):
         self.assertLessEqual((self.as_of - delivered).days, DAMAGE_REPORT_DAYS)
 
 
+SAMPLES = ROOT / "data" / "samples"
+SCENARIOS = {"damaged-item", "policy-question", "order-status"}
+ACTIONS = {"request_order_details", "order_lookup", "ticket_draft", "ticket_confirmed"}
+
+
+def source_ids(lang):
+    manifest = load_json(KNOWLEDGE / "manifest.json")
+    return {p["source_id"] for p in load_json(KNOWLEDGE / manifest["files"][lang])}
+
+
+def order_codes():
+    return {o["order_id"]: o["verification_code"] for o in load_json(ORDERS)["orders"]}
+
+
+class SampleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.samples = {lang: load_json(SAMPLES / f"samples.{lang}.json") for lang in LANGUAGES}
+        cls.orders = order_codes()
+
+    def test_three_prepared_scenarios_per_language(self):
+        for lang in LANGUAGES:
+            data = self.samples[lang]
+            self.assertEqual(data["language"], lang)
+            self.assertEqual(data["label"], "prepared")
+            ids = [s["scenario_id"] for s in data["scenarios"]]
+            self.assertEqual(Counter(ids), Counter(SCENARIOS), lang)
+            self.assertEqual(ids[0], "damaged-item", "damaged-item comes first")
+
+    def test_sources_and_orders_are_real(self):
+        for lang in LANGUAGES:
+            known = source_ids(lang)
+            for scenario in self.samples[lang]["scenarios"]:
+                for step in scenario["steps"]:
+                    for sid in step.get("source_ids", []):
+                        self.assertIn(sid, known, f"{lang} {scenario['scenario_id']}")
+                    for action in step.get("actions", []):
+                        self.assertIn(action["type"], ACTIONS)
+                        if "order_id" in action:
+                            self.assertIn(action["order_id"], self.orders)
+                        if action["type"] == "order_lookup":
+                            self.assertEqual(action["verification_code"], self.orders[action["order_id"]])
+
+    def test_tickets_are_confirmed_only_after_a_draft_and_user_confirmation(self):
+        for lang in LANGUAGES:
+            for scenario in self.samples[lang]["scenarios"]:
+                drafted = confirmed_by_user = False
+                for step in scenario["steps"]:
+                    types = {a["type"] for a in step.get("actions", [])}
+                    if "ticket_draft" in types:
+                        drafted = True
+                    if step.get("event") == "confirm_ticket":
+                        self.assertTrue(drafted, scenario["scenario_id"])
+                        confirmed_by_user = True
+                    if "ticket_confirmed" in types:
+                        self.assertTrue(confirmed_by_user, scenario["scenario_id"])
+
+    def test_languages_tell_the_same_story(self):
+        def text_of(scenario):
+            parts = [scenario["hint"]]
+            for step in scenario["steps"]:
+                parts.append(step.get("text", ""))
+                parts += [a.get("summary", "") for a in step.get("actions", [])]
+            return " ".join(parts)
+
+        english = {s["scenario_id"]: s for s in self.samples["en"]["scenarios"]}
+        for scenario in self.samples["ja"]["scenarios"]:
+            pair = english[scenario["scenario_id"]]
+            self.assertEqual(numbers_in(text_of(pair)), numbers_in(text_of(scenario)), scenario["scenario_id"])
+            self.assertEqual(len(pair["steps"]), len(scenario["steps"]), scenario["scenario_id"])
+            self.assertEqual(
+                [[a["type"] for a in s.get("actions", [])] for s in pair["steps"]],
+                [[a["type"] for a in s.get("actions", [])] for s in scenario["steps"]],
+            )
+
+
 class PrivacyTests(unittest.TestCase):
     """Fictional data only: no contact details or links anywhere in the content."""
 
