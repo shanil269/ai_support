@@ -1,0 +1,37 @@
+{
+  "note": "Spike-only paraphrase queries. They avoid the policies' own wording on purpose. Not part of the evaluation set; never derived from held-out cases.",
+  "paraphrases": {
+    "en": {
+      "shipping-areas": "Do you deliver to an address overseas in Singapore?",
+      "processing-time": "How soon after I pay do you send out my package?",
+      "delivery-estimates": "How many days will a parcel take to reach Kyoto once it's sent?",
+      "tracking": "Where can I follow my parcel's journey?",
+      "delays": "It's been over a week since dispatch and my box still hasn't turned up.",
+      "damage": "The nib on my new pen was bent when I opened the box.",
+      "returns": "I changed my mind about a notebook I haven't used. Can I send it back?",
+      "return-exclusions": "Is a gift card refundable?",
+      "cancellation": "I ordered by mistake an hour ago. Can you stop the order?",
+      "address-correction": "I moved last week and put my old flat on the order.",
+      "gift-packaging": "Can you wrap it as a present with a note?",
+      "support-contact": "What hours can I reach a human about my order?"
+    },
+    "ja": {
+      "shipping-areas": "シンガポールの住所にも送ってもらえますか？",
+      "processing-time": "支払いをしてから、どのくらいで出荷されますか？",
+      "delivery-estimates": "発送されたら京都には何日で着きますか？",
+      "tracking": "荷物がいまどこにあるか追いかける方法はありますか？",
+      "delays": "発送から1週間以上たつのに、まだ荷物が来ません。",
+      "damage": "箱を開けたらペン先が曲がっていました。",
+      "returns": "使っていないノートを、気が変わったので送り返したいです。",
+      "return-exclusions": "ギフトカードは払い戻しできますか？",
+      "cancellation": "1時間前に間違えて注文してしまいました。止められますか？",
+      "address-correction": "先週引っ越したのに、注文に古い住所を書いてしまいました。",
+      "gift-packaging": "プレゼント用に包んで、メッセージも付けてもらえますか？",
+      "support-contact": "注文について人と話せるのは何時ですか？"
+    }
+  },
+  "unsupported": {
+    "en": ["Do you sell watercolour paints?", "Can I pay with cryptocurrency?"],
+    "ja": ["水彩絵の具は売っていますか？", "暗号資産で支払えますか？"]
+  }
+}

@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Packaging spike - FastAPI on Lambda behind a Function URL (local only).
+
+Parameters:
+  AppEnv:
+    Type: String
+    AllowedValues: [production, development]
+    Default: production
+
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: app/
+      Handler: main.handler
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 35
+      Environment:
+        Variables:
+          APP_ENV: !Ref AppEnv
+      FunctionUrlConfig:
+        AuthType: NONE
